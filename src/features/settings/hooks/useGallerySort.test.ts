@@ -12,7 +12,7 @@ describe('useGallerySort', () => {
   })
 
   it('falls back to the default for an unknown sort order', () => {
-    window.localStorage.setItem('drive-photos:sort', 'sideways')
+    window.localStorage.setItem('displaai:sort', 'sideways')
     const { result } = renderHook(() => useGallerySort())
     expect(result.current[0]).toBe('taken-desc')
   })

@@ -11,10 +11,8 @@ import { MAX_SUGGESTIONS } from './constants'
  * removing and renaming only to the photos that have it.
  */
 export function TagEditor({
-  token,
   photos,
 }: {
-  token: string
   photos: readonly DrivePhoto[]
 }) {
   const total = photos.length
@@ -24,7 +22,7 @@ export function TagEditor({
     for (const tag of photoTagList) counts.set(tag, (counts.get(tag) ?? 0) + 1)
   const tags = [...counts.keys()].sort((a, b) => a.localeCompare(b))
   const { data: knownTags = [] } = useTags()
-  const update = useUpdateTagsBulk(token)
+  const update = useUpdateTagsBulk()
   const listId = useId()
   const [draft, setDraft] = useState('')
   const [isOpen, setIsOpen] = useState(false)

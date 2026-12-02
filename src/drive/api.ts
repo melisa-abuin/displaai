@@ -63,6 +63,7 @@ export async function getUserEmail(token: string): Promise<string | undefined> {
 async function listAll<T>(
   token: string,
   params: Record<string, string>,
+  onProgress?: (count: number) => void,
 ): Promise<T[]> {
   const items: T[] = []
   let pageToken: string | undefined
@@ -74,6 +75,7 @@ async function listAll<T>(
     })
     const data = (await res.json()) as { files: T[]; nextPageToken?: string }
     items.push(...data.files)
+    onProgress?.(items.length)
     pageToken = data.nextPageToken
   } while (pageToken)
   return items
@@ -151,19 +153,33 @@ export async function getStartPageToken(token: string): Promise<string> {
   return ((await res.json()) as { startPageToken: string }).startPageToken
 }
 
-export async function listAllPhotos(token: string): Promise<IndexedPhoto[]> {
-  const files = await listAll<RawPhoto>(token, {
-    q: MEDIA_QUERY,
-    fields: `nextPageToken, files(${PHOTO_FIELDS})`,
-  })
+export async function listAllPhotos(
+  token: string,
+  onProgress?: (count: number) => void,
+): Promise<IndexedPhoto[]> {
+  const files = await listAll<RawPhoto>(
+    token,
+    {
+      q: MEDIA_QUERY,
+      fields: `nextPageToken, files(${PHOTO_FIELDS})`,
+    },
+    onProgress,
+  )
   return files.map(toPhoto)
 }
 
-export async function listAllFolders(token: string): Promise<IndexedFolder[]> {
-  const files = await listAll<RawFolder>(token, {
-    q: `mimeType = '${FOLDER_MIME}' and trashed = false`,
-    fields: `nextPageToken, files(${FOLDER_FIELDS})`,
-  })
+export async function listAllFolders(
+  token: string,
+  onProgress?: (count: number) => void,
+): Promise<IndexedFolder[]> {
+  const files = await listAll<RawFolder>(
+    token,
+    {
+      q: `mimeType = '${FOLDER_MIME}' and trashed = false`,
+      fields: `nextPageToken, files(${FOLDER_FIELDS})`,
+    },
+    onProgress,
+  )
   return files.map(toFolder)
 }
 
@@ -371,7 +387,7 @@ function hashString(input: string): string {
     .padStart(14, '0')
 }
 
-function tagKey(tag: string): string {
+export function tagKey(tag: string): string {
   return TAG_PREFIX + hashString(tag.toLowerCase())
 }
 

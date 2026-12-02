@@ -13,7 +13,6 @@ import { useExpandedFolders } from './hooks/useExpandedFolders'
 import { useIsMobile } from './hooks/useIsMobile'
 
 interface SidebarProps {
-  token: string
   albums: SidebarAlbum[] | undefined
   allPhotosCount: number | undefined
   tags: TagCount[] | undefined
@@ -32,7 +31,6 @@ interface SidebarProps {
 }
 
 export function Sidebar({
-  token,
   albums,
   allPhotosCount,
   tags,
@@ -115,7 +113,6 @@ export function Sidebar({
 
   return (
     <DesktopSidebar
-      token={token}
       mode={mode}
       isSettingsOpen={isSettingsOpen}
       onModeChange={onModeChange}

@@ -9,7 +9,9 @@ export interface AuthState {
   token: string | null
   error: string | null
   isConfigured: boolean
-  signIn: () => Promise<void>
+  /** Resolves with whether a token was obtained. */
+  /** Opens the account chooser when chooseAccount is set. */
+  signIn: (chooseAccount?: boolean) => Promise<boolean>
   signOut: () => Promise<void>
 }
 
@@ -254,4 +256,138 @@ export interface SidebarAlbum {
   folder: DriveFolder
   /** 0 for connected folders; subfolders are nested beneath them. */
   depth: number
+}
+
+/** How many items a source has found so far while it lists everything it holds. */
+export interface ScanProgress {
+  kind: SourceKind
+  count: number
+  /** The source has listed everything it holds. */
+  done?: boolean
+}
+
+/** Everything that changed in a media source since a sync cursor. */
+export interface ChangeSet {
+  photos: IndexedPhoto[]
+  folders: IndexedFolder[]
+  /** Ids that are gone, trashed, or no longer an image, video or folder. */
+  removedIds: string[]
+  /** Pass to the next `listChanges` call. */
+  cursor: string
+  /** Ids this change set lists in full: indexed ones it doesn't contain are gone too. */
+  replaced?: (id: string) => boolean
+}
+
+/** CSS transform that turns a HEIC's stored pixels upright. */
+export interface HeicTransform {
+  css: string
+  /** Whether width and height end up swapped. */
+  sideways: boolean
+}
+
+/** An edited image to save: as a new file, or (with `replaceId`) over an existing one. */
+export interface UploadFile {
+  name: string
+  blob: Blob
+  parentId?: string
+  appProperties?: Record<string, string>
+  replaceId?: string
+}
+
+/** Where photos come from (Google Drive, a folder on this computer, ...). */
+export interface MediaSource {
+  /** `merged` for a source that combines the others. */
+  kind: SourceKind | 'merged'
+  /** Marks the current state of the source; taken before a full listing. */
+  getCursor(): Promise<string>
+  listAll(
+    onProgress?: (progress: ScanProgress) => void,
+  ): Promise<{ photos: IndexedPhoto[]; folders: IndexedFolder[] }>
+  /** Everything changed since `cursor`; rejects when the cursor is no longer valid. */
+  listChanges(
+    cursor: string,
+    onProgress?: (progress: ScanProgress) => void,
+  ): Promise<ChangeSet>
+  /** Whether a rejection of `listChanges` means a full listing is needed. */
+  isCursorInvalid(error: unknown): boolean
+  fetchBlob(photoId: string): Promise<Blob>
+  /** Fresh thumbnail links; ids missing from the result failed. Absent when links never expire. */
+  fetchThumbnailLinks?(
+    photoIds: readonly string[],
+  ): Promise<Map<string, string | undefined>>
+  fetchHeicTransform(photoId: string): Promise<HeicTransform | null>
+  /** Resolves with the photo's resulting properties. */
+  updateTags(
+    photoId: string,
+    change: { add?: string[]; remove?: string[] },
+  ): Promise<Record<string, string>>
+  renamePhoto(photoId: string, name: string): Promise<string>
+  trashPhoto(photoId: string): Promise<void>
+  /** Resolves with the saved file's id. */
+  uploadImage(file: UploadFile): Promise<string>
+  /** Who is signed in, if the source has accounts. */
+  getAccountLabel(): Promise<string | null>
+}
+
+/** A folder on this computer the user picked. */
+export interface LocalRoot {
+  /** Stable id; prefixes the ids of everything inside the folder. */
+  key: string
+  name: string
+  handle: FileSystemDirectoryHandle
+}
+
+/** The folders on this computer, as a connection the user can switch to. */
+export interface LocalFolderState {
+  /** Whether this browser can open folders (Chrome and other Chromium browsers). */
+  supported: boolean
+  /** The remembered folders are still being looked up. */
+  loading: boolean
+  /** Folders in use. */
+  roots: LocalRoot[]
+  /** Remembered folders that need the user to allow access again. */
+  pending: LocalRoot[]
+  error: string | null
+  /** Asks the user for a folder and remembers it; resolves with it, or null if none was added. */
+  add: () => Promise<LocalRoot | null>
+  remove: (key: string) => Promise<void>
+  /** Resolves with whether the user allowed access to any remembered folder. */
+  reconnect: () => Promise<boolean>
+  forgetAll: () => Promise<void>
+}
+
+export type SourceKind = 'drive' | 'local'
+
+export interface ConnectionFolder {
+  key: string
+  name: string
+  needsAccess: boolean
+}
+
+/** One place photos can come from, as listed in the settings. */
+export interface Connection {
+  kind: SourceKind
+  name: string
+  connected: boolean
+  /** The picked folders of a local connection. */
+  folders: ConnectionFolder[]
+  /** Remembered folders must be allowed again before they can be used. */
+  needsAccess: boolean
+  supported: boolean
+}
+
+export interface ConnectionsState {
+  connections: Connection[]
+  /** Reads from every connected connection at once; null when none is usable and the sign-in page is shown. */
+  source: MediaSource | null
+  /** The remembered folders are still being looked up. */
+  loading: boolean
+  error: string | null
+  connectDrive: () => Promise<void>
+  /** Adds another folder from this computer. */
+  addFolder: () => Promise<void>
+  removeFolder: (key: string) => Promise<void>
+  reconnectFolder: () => Promise<void>
+  disconnect: (kind: SourceKind) => Promise<void>
+  disconnectAll: () => Promise<void>
 }

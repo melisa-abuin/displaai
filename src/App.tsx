@@ -1,7 +1,8 @@
-﻿import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import styles from './App.module.css'
-import { useAuth } from './auth/context'
 import { Button } from './ui/Button'
+import { MediaSourceContext } from './source/context'
+import { useConnections } from './source/connectionsContext'
 import { SignIn } from './features/signin/SignIn'
 import { FolderManager } from './features/folders/FolderManager'
 import { Gallery } from './features/gallery/Gallery'
@@ -33,11 +34,10 @@ const ownFilter = (view: CustomView): TagFilter => ({
   match: view.match,
 })
 
-function Viewer({ token }: { token: string }) {
-  const { signOut } = useAuth()
+function Viewer() {
   const navigate = useNavigate()
   const route = parseRoute(usePathname())
-  const folders = useFolders(token)
+  const folders = useFolders()
   const connected = useConnectedFolders()
   const [selectedFilter, setSelectedFilter] = useFilters()
   const { views, saveView, removeView } = useViews()
@@ -307,7 +307,6 @@ function Viewer({ token }: { token: string }) {
   return (
     <div className={styles.layout}>
       <Sidebar
-        token={token}
         albums={navItems}
         allPhotosCount={allPhotosCount}
         tags={allTags}
@@ -358,7 +357,6 @@ function Viewer({ token }: { token: string }) {
         </div>
         {route.name === 'settings' ? (
           <Settings
-            onSignOut={() => void signOut()}
             onManageFolders={() => navigate(paths.folders)}
             connectedCount={albums?.length ?? connected.entries.length}
             onManageViews={() => navigate(paths.views)}
@@ -414,7 +412,6 @@ function Viewer({ token }: { token: string }) {
               </Button>
               <Gallery
                 key={`peek:${peekFolder.id}`}
-                token={token}
                 folderIds={peekIds}
                 grouped
                 folders={index?.byId}
@@ -438,7 +435,6 @@ function Viewer({ token }: { token: string }) {
                 ? `view:${activeView.id}`
                 : (activeAlbum?.folder.id ?? 'all')
             }
-            token={token}
             folderIds={activeView ? viewIds : galleryIds}
             grouped={activeAlbum !== undefined && !activeView}
             folders={index?.byId}
@@ -457,8 +453,13 @@ function Viewer({ token }: { token: string }) {
   )
 }
 function App() {
-  const { token } = useAuth()
-  return token ? <Viewer token={token} /> : <SignIn />
+  const { source, loading } = useConnections()
+  if (!source) return loading ? null : <SignIn />
+  return (
+    <MediaSourceContext.Provider value={source}>
+      <Viewer />
+    </MediaSourceContext.Provider>
+  )
 }
 
 export default App

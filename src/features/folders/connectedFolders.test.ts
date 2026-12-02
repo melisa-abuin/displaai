@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useConnectedFolders } from './connectedFolders'
 
-const KEY = 'drive-photos:connected-folders'
+const KEY = 'displaai:connected-folders'
 
 describe('useConnectedFolders', () => {
   beforeEach(() => window.localStorage.clear())

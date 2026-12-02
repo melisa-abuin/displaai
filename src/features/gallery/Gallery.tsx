@@ -1,4 +1,4 @@
-﻿import {
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -119,11 +119,9 @@ function Collage({ photos }: { photos: DrivePhoto[] }) {
 }
 
 function BulkTagPanel({
-  token,
   photos,
   total,
 }: {
-  token: string
   photos: DrivePhoto[]
   total: number
 }) {
@@ -133,7 +131,7 @@ function BulkTagPanel({
       <h3 className={styles.panelTitle}>
         {formatNumber(photos.length)} of {formatNumber(total)} selected
       </h3>
-      <TagEditor token={token} photos={photos} />
+      <TagEditor photos={photos} />
     </aside>
   )
 }
@@ -229,7 +227,6 @@ function useColumns() {
 }
 
 export function Gallery({
-  token,
   folderIds,
   grouped,
   folders,
@@ -237,7 +234,6 @@ export function Gallery({
   filters,
   emptyMessage,
 }: {
-  token: string
   folderIds: readonly string[]
   /** Show one section per folder, with its name, instead of one mixed list. */
   grouped: boolean
@@ -546,7 +542,6 @@ export function Gallery({
       )}
       {hasPanel && (
         <BulkTagPanel
-          token={token}
           photos={selectedPhotos}
           total={allPhotos.length}
         />
@@ -554,7 +549,6 @@ export function Gallery({
       {selectedPhoto && (
         <Lightbox
           key={selectedPhoto.id}
-          token={token}
           photo={selectedPhoto}
           folders={folders}
           hasPrevious={Boolean(previousPhoto)}

@@ -1,5 +1,6 @@
 import { formatNumber } from '../../lib/format'
 import styles from './Settings.module.css'
+import { ConnectionsSection } from './components/ConnectionsSection'
 import { AboutSection } from './components/AboutSection'
 import { ManageSection } from './components/ManageSection'
 import { MediaTypesSection } from './components/MediaTypesSection'
@@ -8,7 +9,6 @@ import { SmartFeaturesSection } from './components/SmartFeaturesSection'
 import { TimelineSection } from './components/TimelineSection'
 
 interface SettingsProps {
-  onSignOut: () => void
   onManageFolders: () => void
   connectedCount: number
   onManageViews: () => void
@@ -16,7 +16,6 @@ interface SettingsProps {
 }
 
 export function Settings({
-  onSignOut,
   onManageFolders,
   connectedCount,
   onManageViews,
@@ -24,6 +23,7 @@ export function Settings({
 }: SettingsProps) {
   return (
     <div className={styles.settings}>
+      <ConnectionsSection />
       <ManageSection
         id="folders"
         title="Folders"
@@ -43,7 +43,7 @@ export function Settings({
       <TimelineSection />
       <SmartFeaturesSection />
       <AboutSection />
-      <SettingsFooter onSignOut={onSignOut} />
+      <SettingsFooter />
     </div>
   )
 }

@@ -1,7 +1,5 @@
-import { useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { clearIndex } from '../drive/libraryStore'
 import { AuthContext } from './context'
 import { requestAccessToken, revokeAccessToken } from './gis'
 import type { AccessToken } from '../interfaces'
@@ -19,7 +17,6 @@ function loadStoredToken(): AccessToken | null {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const queryClient = useQueryClient()
   const [token, setToken] = useState<AccessToken | null>(loadStoredToken)
   const [error, setError] = useState<string | null>(null)
 
@@ -36,27 +33,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timeout)
   }, [token])
 
-  const signIn = useCallback(async () => {
+  const signIn = useCallback(async (chooseAccount = false) => {
     if (!CLIENT_ID) {
       setError('Missing VITE_GOOGLE_CLIENT_ID. See the README.')
-      return
+      return false
     }
     setError(null)
     try {
-      setToken(await requestAccessToken(CLIENT_ID))
+      setToken(
+        await requestAccessToken(CLIENT_ID, {
+          prompt: chooseAccount ? 'select_account' : '',
+        }),
+      )
+      return true
     } catch (e) {
-      if (e instanceof Error && e.message === POPUP_CLOSED_ERROR) return
-      setError(e instanceof Error ? e.message : 'Sign-in failed')
+      if (!(e instanceof Error && e.message === POPUP_CLOSED_ERROR))
+        setError(e instanceof Error ? e.message : 'Sign-in failed')
+      return false
     }
   }, [])
 
   const signOut = useCallback(async () => {
     const current = token
     setToken(null)
-    queryClient.clear()
-    await clearIndex()
     if (current) await revokeAccessToken(current.value)
-  }, [token, queryClient])
+  }, [token])
 
   const value = useMemo(
     () => ({

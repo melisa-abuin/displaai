@@ -1,15 +1,10 @@
-﻿import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
-import {
-  fetchHeicTransform,
-  getUserEmail,
-  photoTags,
-  renamePhoto,
-  trashPhoto,
-  updatePhotoTags,
-  uploadImage,
-} from './api'
+import { photoTags } from './api'
+import { useMediaSource } from '../source/context'
 import type {
+  MediaSource,
+  UploadFile,
   TagCount,
   PhotoPage,
   PhotoLocation,
@@ -32,6 +27,18 @@ import {
 import { matchesFilters, NO_FILTERS } from './tagFilter'
 import { BULK_TAG_CONCURRENCY, SYNC_STALE_MS } from './constants'
 
+const sourceIds = new WeakMap<MediaSource, number>()
+let sourceCount = 0
+
+function idOfSource(source: MediaSource) {
+  let id = sourceIds.get(source)
+  if (id === undefined) {
+    id = ++sourceCount
+    sourceIds.set(source, id)
+  }
+  return id
+}
+
 /** Whether the folder index is still loading, or failed to. */
 export function useLibraryStatus() {
   const { ready, error } = useLibraryState()
@@ -42,19 +49,20 @@ export function useLibraryStatus() {
 }
 
 /** Folders of the Drive; keeps the local index in sync while mounted. */
-export function useFolders(token: string) {
+export function useFolders() {
+  const source = useMediaSource()
   const library = useLibrary()
   const status = useLibraryStatus()
 
   useEffect(() => {
-    void loadIndex().then(() => syncIndex(token, SYNC_STALE_MS))
+    void loadIndex().then(() => syncIndex(source, SYNC_STALE_MS))
     const onVisible = () => {
       if (document.visibilityState === 'visible')
-        void syncIndex(token, SYNC_STALE_MS)
+        void syncIndex(source, SYNC_STALE_MS)
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [token])
+  }, [source])
 
   return { data: library?.folders, ...status }
 }
@@ -85,7 +93,8 @@ export function useTags() {
   return { data }
 }
 
-export function useUpdateTags(token: string) {
+export function useUpdateTags() {
+  const source = useMediaSource()
   return useMutation({
     mutationFn: async ({
       photoId,
@@ -96,17 +105,15 @@ export function useUpdateTags(token: string) {
       add: string[]
       remove: string[]
     }) => {
-      const appProperties = await updatePhotoTags(token, photoId, {
-        add,
-        remove,
-      })
+      const appProperties = await source.updateTags(photoId, { add, remove })
       await applyPhotoProperties(photoId, appProperties)
       return appProperties
     },
   })
 }
 
-export function useRenamePhoto(token: string) {
+export function useRenamePhoto() {
+  const source = useMediaSource()
   return useMutation({
     mutationFn: async ({
       photoId,
@@ -115,7 +122,7 @@ export function useRenamePhoto(token: string) {
       photoId: string
       name: string
     }) => {
-      const saved = await renamePhoto(token, photoId, name)
+      const saved = await source.renamePhoto(photoId, name)
       await applyPhotoName(photoId, saved)
       return saved
     },
@@ -123,21 +130,23 @@ export function useRenamePhoto(token: string) {
 }
 
 /** Moves a photo to the Drive trash and removes it from the index. */
-export function useTrashPhoto(token: string) {
+export function useTrashPhoto() {
+  const source = useMediaSource()
   return useMutation({
     mutationFn: async (photoId: string) => {
-      await trashPhoto(token, photoId)
+      await source.trashPhoto(photoId)
       await removePhoto(photoId)
     },
   })
 }
 
 /** Saves an edited image (new file or replacing one) and refreshes the index. */
-export function useSaveEditedPhoto(token: string) {
+export function useSaveEditedPhoto() {
+  const source = useMediaSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (file: Parameters<typeof uploadImage>[1]) => {
-      const id = await uploadImage(token, file)
+    mutationFn: async (file: UploadFile) => {
+      const id = await source.uploadImage(file)
       if (file.replaceId) {
         for (const key of [
           ['drive', 'photo-blob', id],
@@ -147,14 +156,15 @@ export function useSaveEditedPhoto(token: string) {
         ])
           queryClient.removeQueries({ queryKey: key })
       }
-      await syncIndex(token)
+      await syncIndex(source)
       return id
     },
   })
 }
 
 /** Applies tag changes to several photos; every change is attempted even if some fail. */
-export function useUpdateTagsBulk(token: string) {
+export function useUpdateTagsBulk() {
+  const source = useMediaSource()
   return useMutation({
     mutationFn: async (changes: TagChange[]) => {
       let next = 0
@@ -163,7 +173,7 @@ export function useUpdateTagsBulk(token: string) {
         while (next < changes.length) {
           const { photoId, add, remove } = changes[next++]
           try {
-            const appProperties = await updatePhotoTags(token, photoId, {
+            const appProperties = await source.updateTags(photoId, {
               add,
               remove,
             })
@@ -236,14 +246,11 @@ export function usePhotoCounts(
   )
 }
 
-export function useHeicTransform(
-  token: string,
-  photoId: string,
-  enabled: boolean,
-) {
+export function useHeicTransform(photoId: string, enabled: boolean) {
+  const source = useMediaSource()
   return useQuery({
     queryKey: ['drive', 'heic-transform', 'v2', photoId],
-    queryFn: () => fetchHeicTransform(token, photoId),
+    queryFn: () => source.fetchHeicTransform(photoId),
     enabled,
   })
 }
@@ -282,9 +289,13 @@ export function usePhotoLocations(
   return { data, isLoading: !ready && !error, error }
 }
 
-export function useUserEmail(token: string) {
+/** Who is signed in to the connected sources, if they have accounts. */
+export function useAccountLabel() {
+  const source = useMediaSource()
   return useQuery({
-    queryKey: ['drive', 'about', 'email'],
-    queryFn: async () => (await getUserEmail(token)) ?? null,
+    // What is connected changes with the source, so its label is never reused.
+    queryKey: ['drive', 'about', idOfSource(source)],
+    queryFn: () => source.getAccountLabel(),
+    meta: { persist: false },
   })
 }

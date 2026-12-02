@@ -9,9 +9,9 @@ describe('getMediaKinds', () => {
   })
 
   it('falls back to images when the stored value is unusable', () => {
-    window.localStorage.setItem('drive-photos:media-kinds', '["audio"]')
+    window.localStorage.setItem('displaai:media-kinds', '["audio"]')
     expect([...getMediaKinds()]).toEqual(['images'])
-    window.localStorage.setItem('drive-photos:media-kinds', '{bad')
+    window.localStorage.setItem('displaai:media-kinds', '{bad')
     expect([...getMediaKinds()]).toEqual(['images'])
   })
 })

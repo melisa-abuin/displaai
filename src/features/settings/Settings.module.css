@@ -47,3 +47,24 @@
   margin-top: auto;
   padding-top: 24px;
 }
+
+.connection {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.connection .hint {
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.subRow {
+  padding-left: 16px;
+}

@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useViews } from './views'
 
-const KEY = 'drive-photos:views'
+const KEY = 'displaai:views'
 
 describe('useViews', () => {
   beforeEach(() => window.localStorage.clear())

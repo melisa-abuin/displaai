@@ -1,10 +1,14 @@
 import { useRef } from 'react'
 import { useAuth } from '../../auth/context'
+import { useConnections } from '../../source/connectionsContext'
 import { Button } from '../../ui/Button'
 import styles from './SignIn.module.css'
 
 export function SignIn() {
-  const { signIn, error, isConfigured } = useAuth()
+  const { isConfigured } = useAuth()
+  const { connections, error, connectDrive, addFolder, reconnectFolder } =
+    useConnections()
+  const folder = connections.find((c) => c.kind === 'local')
   const privacyUrl = `${import.meta.env.BASE_URL}privacy.html`
   const aboutRef = useRef<HTMLDialogElement>(null)
   return (
@@ -20,7 +24,7 @@ export function SignIn() {
           A free web app to browse, map, tag and edit the photos you already
           keep in Google Drive.
         </p>
-        <Button className={styles.signInButton} onClick={() => void signIn()}>
+        <Button className={styles.signInButton} onClick={() => void connectDrive()}>
           Sign in with Google
         </Button>
         {!isConfigured && (
@@ -29,6 +33,19 @@ export function SignIn() {
           </p>
         )}
         {error && <p role="alert">{error}</p>}
+        {folder?.supported && (
+          <div className={styles.local}>
+            <p>or keep your photos on this computer</p>
+            {folder.needsAccess && (
+              <Button variant="outline" onClick={() => void reconnectFolder()}>
+                Reopen your folders
+              </Button>
+            )}
+            <Button variant="outline" onClick={() => void addFolder()}>
+              {folder.needsAccess ? 'Add another folder' : 'Open a folder'}
+            </Button>
+          </div>
+        )}
       </section>
 
       <dialog
@@ -69,7 +86,7 @@ export function SignIn() {
         <p>
           Read the{' '}
           <a
-            href="https://github.com/melisa-abuin/drive-photos-displayer"
+            href="https://github.com/melisa-abuin/displaai"
             target="_blank"
             rel="noreferrer"
           >

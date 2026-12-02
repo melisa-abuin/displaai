@@ -22,7 +22,7 @@ function loadGis(): Promise<void> {
 /** Opens the Google consent popup and resolves with a Drive access token. */
 export async function requestAccessToken(
   clientId: string,
-  options: { prompt?: '' | 'consent' } = {},
+  options: { prompt?: '' | 'consent' | 'select_account' } = {},
 ): Promise<AccessToken> {
   await loadGis()
   return new Promise<AccessToken>((resolve, reject) => {

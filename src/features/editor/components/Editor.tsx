@@ -33,12 +33,10 @@ import {
 } from '../constants'
 
 export function Editor({
-  token,
   photo,
   source,
   onClose,
 }: {
-  token: string
   photo: DrivePhoto
   source: HTMLCanvasElement
   onClose: () => void
@@ -69,7 +67,7 @@ export function Editor({
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
-  const faces = useFaces(token, photo.id, state.faces !== 'none')
+  const faces = useFaces(photo.id, state.faces !== 'none')
   const regions = faces.data?.faces
 
   const previewSource = useMemo(() => downscale(source, PREVIEW_SIDE), [source])
@@ -188,7 +186,6 @@ export function Editor({
   }
 
   const saveForm = useSaveForm({
-    token,
     photo,
     source,
     state,

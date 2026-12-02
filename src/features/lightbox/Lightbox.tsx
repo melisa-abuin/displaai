@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  fetchPhotoBlob,
   isHeic,
   normalizeTag,
   photoTags,
   thumbnailUrl,
 } from '../../drive/api'
 import type { DriveFolder, DrivePhoto } from '../../interfaces'
+import { useMediaSource } from '../../source/context'
 import { useHeicTransform, useUpdateTags } from '../../drive/hooks'
 import { useFreshThumbnails } from '../../drive/libraryStore'
 import { PhotoEditor } from '../editor/PhotoEditor'
@@ -53,7 +53,6 @@ function useRectInParent() {
 type MobilePanel = 'info' | 'tags'
 
 export function Lightbox({
-  token,
   photo: indexedPhoto,
   folders,
   hasPrevious,
@@ -62,7 +61,6 @@ export function Lightbox({
   onNext,
   onClose,
 }: {
-  token: string
   photo: DrivePhoto
   folders?: ReadonlyMap<string, DriveFolder>
   hasPrevious: boolean
@@ -71,6 +69,7 @@ export function Lightbox({
   onNext: () => void
   onClose: () => void
 }) {
+  const source = useMediaSource()
   const [photo] = useFreshThumbnails([indexedPhoto])
   const isVideo = mediaKindOf(photo) === 'videos'
   // size 0 asks Drive for the full-resolution rendering
@@ -88,11 +87,7 @@ export function Lightbox({
     typeof thumbPortrait === 'boolean' &&
     typeof renderedPortrait === 'boolean' &&
     thumbPortrait !== renderedPortrait
-  const { data: heic, isPending: heicPending } = useHeicTransform(
-    token,
-    photo.id,
-    mismatch,
-  )
+  const { data: heic, isPending: heicPending } = useHeicTransform(photo.id, mismatch)
   const transform = mismatch && heic?.sideways ? heic.css : undefined
   // The raw render is sideways for some HEICs, so it stays hidden until its fix is known.
   const ready =
@@ -102,7 +97,7 @@ export function Lightbox({
       (!mismatch || !heicPending))
   const { data: blob, error } = useQuery({
     queryKey: ['drive', 'photo-blob', photo.id],
-    queryFn: () => fetchPhotoBlob(token, photo.id),
+    queryFn: () => source.fetchBlob(photo.id),
     enabled: !renderedUrl,
     gcTime: 0,
     meta: { persist: false },
@@ -120,9 +115,9 @@ export function Lightbox({
   // The bottom drawer open on small screens; on wide ones the side panel shows everything.
   const [panel, setPanel] = useState<MobilePanel | null>(null)
   const [imageRef, imageRect] = useRectInParent()
-  const updateTags = useUpdateTags(token)
-  const faces = useFaces(token, photo.id, showFaces)
-  const scene = useScene(token, photo.id, showObjects)
+  const updateTags = useUpdateTags()
+  const faces = useFaces(photo.id, showFaces)
+  const scene = useScene(photo.id, showObjects)
 
   useEffect(() => {
     if (!thumbUrl) return
@@ -459,7 +454,7 @@ export function Lightbox({
         </div>
         <div className={styles.tags}>
           <h3 className={styles.heading}>Tags</h3>{' '}
-          <TagEditor token={token} photos={[photo]} />
+          <TagEditor photos={[photo]} />
         </div>
       </aside>
       <nav className={styles.mobileBar} aria-label="Photo actions">
@@ -506,7 +501,6 @@ export function Lightbox({
       </nav>
       {editing && (
         <PhotoEditor
-          token={token}
           photo={photo}
           onClose={() => setEditing(false)}
         />

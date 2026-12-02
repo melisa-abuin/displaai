@@ -1,19 +1,14 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import {
-  DriveHttpError,
-  fetchThumbnailLinks,
-  getStartPageToken,
-  listAllFolders,
-  listAllPhotos,
-  listChanges,
-  photoTags,
-} from './api'
+import { photoTags } from './api'
 import type {
   DriveFolder,
   Library,
+  MediaSource,
   IndexedPhoto,
   IndexedFolder,
   MediaKind,
+  ScanProgress,
+  SourceKind,
 } from '../interfaces'
 import { mediaKindOf } from '../lib/mediaKind'
 import { useMediaKinds } from '../features/settings/hooks/useMediaKinds'
@@ -52,15 +47,37 @@ let state: State = { ready: false, syncing: false, error: null, version: 0 }
 let derived: Derived | undefined
 let loading: Promise<void> | undefined
 let syncing: Promise<void> | undefined
+let syncingSource: MediaSource | undefined
+// Bumped by clearIndex, so a sync that started before it can tell its result is outdated.
+let generation = 0
 let lastSyncedAt = 0
 const listeners = new Set<() => void>()
 
 // Refreshed links are kept apart so they don't re-derive the whole index.
 const thumbs = new Map<string, { link?: string; at: number }>()
 const refreshing = new Set<string>()
-let activeToken: string | undefined
+let activeSource: MediaSource | undefined
 let thumbVersion = 0
 const thumbListeners = new Set<() => void>()
+
+// How many items each connection has listed so far; kept apart so its frequent updates only re-render what shows it.
+const NOT_SCANNING: Readonly<Partial<Record<SourceKind, number>>> = {}
+let scanCounts = NOT_SCANNING
+const scanListeners = new Set<() => void>()
+
+function setScanCounts(next: typeof scanCounts) {
+  scanCounts = next
+  for (const listener of scanListeners) listener()
+}
+
+function reportScan(isCurrent: () => boolean) {
+  return ({ kind, count, done }: ScanProgress) => {
+    if (!isCurrent()) return
+    const next = { ...scanCounts, [kind]: count }
+    if (done) delete next[kind]
+    setScanCounts(next)
+  }
+}
 
 function setState(patch: Partial<State>, dataChanged = false) {
   state = {
@@ -160,8 +177,10 @@ function getDerived(): Derived {
 /** Reads the persisted index into memory; safe to call repeatedly. */
 export function loadIndex(): Promise<void> {
   loading ??= (async () => {
+    const run = generation
     try {
       const snapshot = await readAll()
+      if (run !== generation) return
       // A sync that finished first is newer than what was stored.
       if (
         snapshot.meta[SCOPE_KEY] === LIBRARY_SCOPE &&
@@ -181,19 +200,18 @@ export function loadIndex(): Promise<void> {
   return loading
 }
 
-async function fullSync(token: string) {
-  // The token comes first so anything changed during the listing is replayed afterwards.
-  const nextToken = await getStartPageToken(token)
-  const [allPhotos, allFolders] = await Promise.all([
-    listAllPhotos(token),
-    listAllFolders(token),
-  ])
+async function fullSync(source: MediaSource, isCurrent: () => boolean) {
+  // The cursor comes first so anything changed during the listing is replayed afterwards.
+  const nextToken = await source.getCursor()
+  const { photos: allPhotos, folders: allFolders } = await source.listAll(reportScan(isCurrent))
+  if (!isCurrent()) return
   await writeBatch({
     clear: true,
     putPhotos: allPhotos,
     putFolders: allFolders,
     meta: { [START_PAGE_TOKEN_KEY]: nextToken, [SCOPE_KEY]: LIBRARY_SCOPE },
   })
+  if (!isCurrent()) return
   photos.clear()
   folders.clear()
   for (const photo of allPhotos) photos.set(photo.id, photo)
@@ -202,74 +220,104 @@ async function fullSync(token: string) {
   setState({ ready: true }, true)
 }
 
-async function incrementalSync(token: string, from: string) {
-  const changes = await listChanges(token, from)
-  const deletePhotos = changes.removedIds.filter((id) => photos.has(id))
-  const deleteFolders = changes.removedIds.filter((id) => folders.has(id))
+async function incrementalSync(
+  source: MediaSource,
+  from: string,
+  isCurrent: () => boolean,
+) {
+  const changes = await source.listChanges(from, reportScan(isCurrent))
+  if (!isCurrent()) return
+  const put = new Set([
+    ...changes.photos.map((photo) => photo.id),
+    ...changes.folders.map((folder) => folder.id),
+  ])
+  const removed = new Set(changes.removedIds)
+  const isGone = (id: string) =>
+    removed.has(id) || (!!changes.replaced?.(id) && !put.has(id))
+  const removedIds = changes.replaced
+    ? [...photos.keys(), ...folders.keys()].filter(isGone)
+    : changes.removedIds
+  const deletePhotos = removedIds.filter((id) => photos.has(id))
+  const deleteFolders = removedIds.filter((id) => folders.has(id))
   await writeBatch({
     deletePhotos,
     deleteFolders,
     putPhotos: changes.photos,
     putFolders: changes.folders,
-    meta: { [START_PAGE_TOKEN_KEY]: changes.newStartPageToken },
+    meta: { [START_PAGE_TOKEN_KEY]: changes.cursor },
   })
-  for (const id of changes.removedIds) {
+  if (!isCurrent()) return
+  for (const id of removedIds) {
     photos.delete(id)
     folders.delete(id)
   }
   for (const photo of changes.photos) photos.set(photo.id, photo)
   for (const folder of changes.folders) folders.set(folder.id, folder)
-  startPageToken = changes.newStartPageToken
+  startPageToken = changes.cursor
   const changed =
-    changes.removedIds.length > 0 ||
+    removedIds.length > 0 ||
     changes.photos.length > 0 ||
     changes.folders.length > 0
   setState({}, changed)
 }
 
 /** Brings the index up to date: a full listing the first time, only the changes afterwards. */
-export function syncIndex(token: string, staleMs = 0): Promise<void> {
-  setActiveToken(token)
-  if (syncing) return syncing
+export function syncIndex(source: MediaSource, staleMs = 0): Promise<void> {
+  setActiveSource(source)
+  if (syncing) {
+    if (syncingSource === source) return syncing
+    // Whatever the other source is syncing is not for this one.
+    return syncing.then(() => syncIndex(source, staleMs))
+  }
   if (Date.now() - lastSyncedAt < staleMs) return Promise.resolve()
+  const run = generation
+  const isCurrent = () => run === generation
   setState({ syncing: true, error: null })
+  syncingSource = source
   syncing = (async () => {
     try {
       await loadIndex()
+      if (!isCurrent()) return
       if (startPageToken) {
         try {
-          await incrementalSync(token, startPageToken)
+          await incrementalSync(source, startPageToken, isCurrent)
         } catch (error) {
-          // The saved token is no longer valid, so the history is lost.
-          const invalid =
-            error instanceof DriveHttpError &&
-            [400, 404, 410].includes(error.status)
-          if (!invalid) throw error
-          await fullSync(token)
+          // The saved cursor is no longer valid, so the history is lost.
+          if (!source.isCursorInvalid(error)) throw error
+          await fullSync(source, isCurrent)
         }
       } else {
-        await fullSync(token)
+        await fullSync(source, isCurrent)
       }
+      if (!isCurrent()) return
       lastSyncedAt = Date.now()
       setState({ syncing: false })
     } catch (error) {
-      setState({ syncing: false, error: error as Error })
+      if (isCurrent()) setState({ syncing: false, error: error as Error })
     } finally {
-      syncing = undefined
+      if (isCurrent()) {
+        syncing = undefined
+        syncingSource = undefined
+        setScanCounts(NOT_SCANNING)
+      }
     }
   })()
   return syncing
 }
 
-/** Forgets everything, in memory and on disk (sign out). */
+/** Forgets the index, in memory and on disk (sign out). */
 export async function clearIndex(): Promise<void> {
+  generation++
+  syncing = undefined
+  syncingSource = undefined
   photos.clear()
   folders.clear()
   startPageToken = undefined
   lastSyncedAt = 0
-  setActiveToken(undefined)
+  setScanCounts(NOT_SCANNING)
+  setActiveSource(undefined)
   thumbs.clear()
-  setState({ ready: false, error: null }, true)
+  setState({ ready: false, syncing: false, error: null }, true)
   await writeBatch({ clear: true })
 }
 
@@ -319,9 +367,11 @@ function subscribeThumbs(listener: () => void) {
   }
 }
 
-function setActiveToken(token: string | undefined) {
-  if (activeToken === token) return
-  activeToken = token
+function setActiveSource(source: MediaSource | undefined) {
+  if (activeSource === source) return
+  activeSource = source
+  // A different source (new token, other folders) may hold changes the index lacks.
+  lastSyncedAt = 0
   for (const listener of thumbListeners) listener()
 }
 
@@ -342,7 +392,7 @@ let flushTimer: ReturnType<typeof setTimeout> | undefined
  * rate-limits, leaving tiles with expired links).
  */
 function refreshThumbnails(ids: string[]) {
-  if (!activeToken) return
+  if (!activeSource?.fetchThumbnailLinks) return
   for (const id of ids) {
     if (refreshing.has(id)) continue
     refreshing.add(id)
@@ -362,11 +412,12 @@ export function refetchThumbnail(photoId: string) {
 }
 
 async function fetchThumbnails(todo: string[]) {
-  const token = activeToken
-  if (!token) {
+  const fetchLinks = activeSource?.fetchThumbnailLinks?.bind(activeSource)
+  if (!fetchLinks) {
     for (const id of todo) refreshing.delete(id)
     return
   }
+  const run = generation
   const batches: string[][] = []
   for (let i = 0; i < todo.length; i += THUMBNAIL_BATCH_SIZE)
     batches.push(todo.slice(i, i + THUMBNAIL_BATCH_SIZE))
@@ -377,7 +428,7 @@ async function fetchThumbnails(todo: string[]) {
       const batch = batches[next++]
       let links = new Map<string, string | undefined>()
       try {
-        links = await fetchThumbnailLinks(token, batch)
+        links = await fetchLinks(batch)
       } catch {
         // Every photo of the batch counts as failed.
       }
@@ -420,7 +471,8 @@ async function fetchThumbnails(todo: string[]) {
       worker,
     ),
   )
-  if (updated.length) await writeBatch({ putPhotos: updated }).catch(() => {})
+  if (updated.length && run === generation)
+    await writeBatch({ putPhotos: updated }).catch(() => {})
 }
 /**
  * The photos with their freshest thumbnail links. Expired links are fetched
@@ -432,9 +484,9 @@ export function useFreshThumbnails<T extends Thumbnailed>(
   photos: readonly T[],
 ): T[] {
   useSyncExternalStore(subscribeThumbs, () => thumbVersion)
-  // The index can render before the first sync provides a token; once it is
+  // The index can render before the first sync provides a source; once it is
   // known the refresh must run again, or the expired links would stay unfetched.
-  const token = useSyncExternalStore(subscribeThumbs, () => activeToken)
+  const source = useSyncExternalStore(subscribeThumbs, () => activeSource)
   const now = Date.now()
   const stale: string[] = []
   const result = photos.map((photo) => {
@@ -448,8 +500,8 @@ export function useFreshThumbnails<T extends Thumbnailed>(
   })
   const key = stale.join(',')
   useEffect(() => {
-    if (key && token) refreshThumbnails(key.split(','))
-  }, [key, token])
+    if (key && source) refreshThumbnails(key.split(','))
+  }, [key, source])
   return result
 }
 
@@ -460,6 +512,19 @@ function useIndexState() {
 export function useLibraryState() {
   const { ready, syncing, error } = useIndexState()
   return { ready, syncing, error }
+}
+
+/** How many items each connection has listed so far; a connection is missing while it isn't being listed. */
+export function useScanCounts() {
+  return useSyncExternalStore(
+    (listener) => {
+      scanListeners.add(listener)
+      return () => {
+        scanListeners.delete(listener)
+      }
+    },
+    () => scanCounts,
+  )
 }
 
 export function useLibrary(): Library | undefined {

@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { DriveFolder, ConnectedFolder, FolderIndex } from '../../interfaces'
+import type {
+  DriveFolder,
+  ConnectedFolder,
+  FolderIndex,
+} from '../../interfaces'
 import { folderChain } from '../../drive/folderTree'
+import { isLocalId } from '../../source/localSource'
 import { formatNumber } from '../../lib/format'
 import { Button } from '../../ui/Button'
 import styles from './FolderManager.module.css'
@@ -111,7 +116,11 @@ export function FolderManager({
   const hasSubfolders = (folder: DriveFolder) =>
     (index?.children.get(folder.id)?.length ?? 0) > 0
   const sourceOf = (folder: DriveFolder) =>
-    folder.ownedByMe ? 'Own drive' : 'Shared with me'
+    isLocalId(folder.id)
+      ? 'This computer'
+      : folder.ownedByMe
+        ? 'Own drive'
+        : 'Shared with me'
 
   const optionsFolder =
     optionsId === null ? undefined : index?.byId.get(optionsId)
@@ -120,9 +129,9 @@ export function FolderManager({
   return (
     <div className={styles.manager}>
       <p className={styles.intro}>
-        Choose which Drive folders appear in the app. Open a folder to pick from
-        its subfolders, or tick &ldquo;Include subfolders&rdquo; to add
-        everything inside it.
+        Choose which folders appear in the app. Open a folder to pick from its
+        subfolders, or tick &ldquo;Include subfolders&rdquo; to add everything
+        inside it.
       </p>
       {trail.length > 1 && (
         <nav aria-label="Folder path" className={styles.breadcrumbs}>
