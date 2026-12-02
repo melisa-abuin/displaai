@@ -1,11 +1,5 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Virtuoso, type VirtuosoHandle } from 'react-virtuoso'
 import { thumbnailUrl } from '../../drive/api'
 import type {
   DriveFolder,
@@ -24,11 +18,16 @@ import { useTimeline } from '../settings/hooks/useTimeline'
 import { Button } from '../../ui/Button'
 import { Dropdown } from '../../ui/Dropdown'
 import styles from './Gallery.module.css'
-import { LazyImage } from '../../ui/LazyImage'
 import { Lightbox } from '../lightbox/Lightbox'
 import { TagEditor } from '../tags/TagEditor'
 import { Timeline } from './Timeline'
-import { COLLAGE_SIZE, DEFAULT_COLUMNS, GAP, MIN_TILE } from './constants'
+import {
+  COLLAGE_SIZE,
+  DEFAULT_COLUMNS,
+  GAP,
+  MIN_TILE,
+  VIEWPORT_BUFFER,
+} from './constants'
 import { SORT_OPTIONS } from '../../lib/constants'
 
 interface PhotoEntry {
@@ -169,11 +168,12 @@ function PhotoRow({
             aria-pressed={isSelecting ? isSelected : undefined}
           >
             {thumbnail ? (
-              <LazyImage
+              <img
                 src={thumbnail}
                 alt=""
+                decoding="async"
                 referrerPolicy="no-referrer"
-                onFail={() => refetchThumbnail(photo.id)}
+                onError={() => refetchThumbnail(photo.id)}
               />
             ) : (
               <span className={styles.noThumb}>{photo.name}</span>
@@ -254,6 +254,7 @@ export function Gallery({
   const [sort, setSort] = useGallerySort()
   const [showTimeline] = useTimeline()
   const listRef = useRef<HTMLDivElement | null>(null)
+  const virtuoso = useRef<VirtuosoHandle>(null)
   // The list's width (minus the timeline gutter) decides the column count.
   const listElement = useCallback(
     (element: HTMLDivElement | null) => {
@@ -430,6 +431,42 @@ export function Gallery({
   const hasTimeline = showTimeline && months.length > 1
   const hasPanel = isSelecting && selectedPhotos.length > 0
   const allSelected = selectedPhotos.length === allPhotos.length
+  function renderItem(item: ListItem) {
+    if (item.kind === 'row')
+      return (
+        <PhotoRow
+          entries={item.entries}
+          columns={columns}
+          isSelecting={isSelecting}
+          selectedIds={selectedIds}
+          onSelect={isSelecting ? toggleSelected : setSelected}
+        />
+      )
+    if (item.kind === 'month')
+      return (
+        <h3
+          className={`${styles.monthTitle} ${item.isFirst ? styles.firstMonthTitle : ''}`}
+        >
+          {item.label}
+        </h3>
+      )
+    const folder = folders?.get(item.folderId)
+    const prefix = rootPath ? `${rootPath} / ` : undefined
+    const title =
+      prefix && folder?.path.startsWith(prefix)
+        ? folder.path.slice(prefix.length)
+        : folder?.name
+    return (
+      <SectionHeader
+        title={title ?? 'Unknown folder'}
+        path={folder?.path}
+        count={folder?.photoCount}
+        isCollapsed={collapsed.has(item.folderId)}
+        isFirst={item.isFirst}
+        onToggle={() => toggle(item.folderId)}
+      />
+    )
+  }
   return (
     <div className={hasPanel ? styles.withPanel : undefined}>
       <div
@@ -482,50 +519,14 @@ export function Gallery({
         ref={listElement}
         className={hasTimeline ? styles.withTimeline : undefined}
       >
-        {items.map((item, index) => {
-          let content: ReactNode
-          if (item.kind === 'row')
-            content = (
-              <PhotoRow
-                entries={item.entries}
-                columns={columns}
-                isSelecting={isSelecting}
-                selectedIds={selectedIds}
-                onSelect={isSelecting ? toggleSelected : setSelected}
-              />
-            )
-          else if (item.kind === 'month')
-            content = (
-              <h3
-                className={`${styles.monthTitle} ${item.isFirst ? styles.firstMonthTitle : ''}`}
-              >
-                {item.label}
-              </h3>
-            )
-          else {
-            const folder = folders?.get(item.folderId)
-            const prefix = rootPath ? `${rootPath} / ` : undefined
-            const title =
-              prefix && folder?.path.startsWith(prefix)
-                ? folder.path.slice(prefix.length)
-                : folder?.name
-            content = (
-              <SectionHeader
-                title={title ?? 'Unknown folder'}
-                path={folder?.path}
-                count={folder?.photoCount}
-                isCollapsed={collapsed.has(item.folderId)}
-                isFirst={item.isFirst}
-                onToggle={() => toggle(item.folderId)}
-              />
-            )
-          }
-          return (
-            <div key={item.key} data-item-index={index}>
-              {content}
-            </div>
-          )
-        })}
+        <Virtuoso
+          ref={virtuoso}
+          useWindowScroll
+          data={items}
+          increaseViewportBy={VIEWPORT_BUFFER}
+          computeItemKey={(_, item) => item.key}
+          itemContent={(_, item) => renderItem(item)}
+        />
       </div>
       {hasTimeline && (
         <Timeline
@@ -534,17 +535,12 @@ export function Gallery({
           itemCount={items.length}
           listRef={listRef}
           onSeek={(index) =>
-            listRef.current
-              ?.querySelector(`[data-item-index="${index}"]`)
-              ?.scrollIntoView({ block: 'start' })
+            virtuoso.current?.scrollToIndex({ index, align: 'start' })
           }
         />
       )}
       {hasPanel && (
-        <BulkTagPanel
-          photos={selectedPhotos}
-          total={allPhotos.length}
-        />
+        <BulkTagPanel photos={selectedPhotos} total={allPhotos.length} />
       )}
       {selectedPhoto && (
         <Lightbox
