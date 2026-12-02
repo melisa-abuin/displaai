@@ -41,20 +41,27 @@ export interface MonthKey {
   key: number
   year?: number
   label: string
-  shortLabel: string
 }
 
+const NO_DATE: MonthKey = { key: -1, label: 'No date' }
+// Formatting a label is slow and a library has few months, so each is made once.
+const months = new Map<number, MonthKey>()
+
 export function monthOf(time: number | undefined): MonthKey {
-  if (time === undefined)
-    return { key: -1, label: 'No date', shortLabel: 'No date' }
+  if (time === undefined) return NO_DATE
   const date = new Date(time)
-  return {
-    key: date.getFullYear() * 12 + date.getMonth(),
-    year: date.getFullYear(),
-    label: date.toLocaleDateString(undefined, {
-      month: 'long',
-      year: 'numeric',
-    }),
-    shortLabel: date.toLocaleDateString(undefined, { month: 'short' }),
+  const key = date.getFullYear() * 12 + date.getMonth()
+  let month = months.get(key)
+  if (!month) {
+    month = {
+      key,
+      year: date.getFullYear(),
+      label: date.toLocaleDateString(undefined, {
+        month: 'long',
+        year: 'numeric',
+      }),
+    }
+    months.set(key, month)
   }
+  return month
 }
