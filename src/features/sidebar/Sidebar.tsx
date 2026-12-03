@@ -74,6 +74,7 @@ export function Sidebar({
     },
     [onSelectView],
   )
+  const goHome = useCallback(() => pickFolder(null), [pickFolder])
   const toggleTags = useCallback(() => setTagsOpen((open) => !open), [])
 
   const content = (
@@ -115,6 +116,7 @@ export function Sidebar({
       isSettingsOpen={isSettingsOpen}
       onModeChange={onModeChange}
       onOpenSettings={onOpenSettings}
+      onHome={goHome}
     >
       {content}
     </DesktopSidebar>

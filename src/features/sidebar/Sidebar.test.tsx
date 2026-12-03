@@ -86,6 +86,12 @@ describe('Sidebar', () => {
     expect(handlers.onSelectView).toHaveBeenCalledWith('v1')
   })
 
+  it('goes to all folders when the app name is clicked', async () => {
+    const handlers = renderSidebar()
+    await userEvent.click(screen.getByRole('button', { name: 'Displaai' }))
+    expect(handlers.onSelect).toHaveBeenCalledWith(null)
+  })
+
   it('keeps the tag filter in the URL', async () => {
     renderSidebar()
     await userEvent.click(screen.getByRole('button', { name: /cat/ }))

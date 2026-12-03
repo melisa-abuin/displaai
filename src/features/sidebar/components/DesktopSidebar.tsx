@@ -28,6 +28,8 @@ interface DesktopSidebarProps {
   isSettingsOpen: boolean
   onModeChange: (mode: ViewMode) => void
   onOpenSettings: () => void
+  /** Goes to all folders, like the first item of the list. */
+  onHome: () => void
   /** The folders and tags. */
   children: ReactNode
 }
@@ -37,18 +39,21 @@ export function DesktopSidebar({
   isSettingsOpen,
   onModeChange,
   onOpenSettings,
+  onHome,
   children,
 }: DesktopSidebarProps) {
   return (
     <aside className={styles.sidebar} aria-label="Albums">
-      <div className={styles.brand}>
-        <img
-          className={styles.logo}
-          src={`${import.meta.env.BASE_URL}logo.png`}
-          alt=""
-        />
-        <h1 className={styles.title}>Displaai</h1>
-      </div>
+      <h1 className={styles.brand}>
+        <button type="button" className={styles.brandButton} onClick={onHome}>
+          <img
+            className={styles.logo}
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt=""
+          />
+          <span className={styles.title}>Displaai</span>
+        </button>
+      </h1>
       <div className={styles.mode} role="group" aria-label="View">
         {VIEW_MODE_OPTIONS.map(({ value, label }) => (
           <button
