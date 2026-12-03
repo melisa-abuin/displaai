@@ -6,7 +6,6 @@ import { Sidebar } from './Sidebar'
 
 vi.mock('../../drive/hooks', () => ({
   useLibraryStatus: () => ({ isLoading: false, error: null }),
-  useAccountLabel: () => ({ data: 'me@example.com' }),
 }))
 
 const folder = (id: string, name: string, photoCount = 3) => ({

@@ -96,36 +96,38 @@
 }
 
 .account {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   margin: 12px 8px 0;
 }
 
-.email {
+.settingsLabel {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 0.875rem;
-  opacity: 0.8;
 }
 
 .settingsButton {
   display: flex;
-  flex-shrink: 0;
-  padding: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 0;
   border: 0;
-  border-radius: 6px;
   background: none;
   color: inherit;
   cursor: pointer;
+  opacity: 0.8;
 }
 
 .settingsButton:hover,
 .settingsButton[aria-current='page'] {
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  opacity: 1;
+}
+
+.settingsButton svg {
+  flex-shrink: 0;
 }
 
 @media (max-width: 640px) {

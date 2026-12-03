@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { useAccountLabel } from '../../../drive/hooks'
 import type { ViewMode } from '../../../interfaces'
 import { SettingsIcon } from '../../../ui/icons/Icons'
 import { VIEW_MODE_OPTIONS } from '../constants'
@@ -9,19 +8,15 @@ function Account({
   isSettingsOpen,
   onOpenSettings,
 }: Pick<DesktopSidebarProps, 'isSettingsOpen' | 'onOpenSettings'>) {
-  const { data: email } = useAccountLabel()
   return (
     <div className={styles.account}>
-      <span className={styles.email} title={email ?? undefined}>
-        {email}
-      </span>
       <button
         type="button"
         className={styles.settingsButton}
-        aria-label="Settings"
         aria-current={isSettingsOpen ? 'page' : undefined}
         onClick={onOpenSettings}
       >
+        <span className={styles.settingsLabel}>Configuration</span>
         <SettingsIcon width="20" height="20" />
       </button>
     </div>
