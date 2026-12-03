@@ -90,9 +90,7 @@ export function Sidebar({
         onSelectFolder={pickFolder}
         onSelectView={pickView}
       />
-      {!isSettingsOpen && (
-        <TagFilters tags={tags} isOpen={tagsOpen} onToggle={toggleTags} />
-      )}
+      <TagFilters tags={tags} isOpen={tagsOpen} onToggle={toggleTags} />
     </>
   )
 

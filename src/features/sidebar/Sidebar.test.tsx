@@ -98,9 +98,11 @@ describe('Sidebar', () => {
     expect(window.location.search).toBe('')
   })
 
-  it('hides the tags on the settings pages', () => {
+  it('keeps the tags on the settings pages', () => {
     renderSidebar({ isSettingsOpen: true })
-    expect(screen.queryByRole('region', { name: 'Filter by tag' })).toBeNull()
+    expect(
+      screen.getByRole('region', { name: 'Filter by tag' }),
+    ).toBeInTheDocument()
   })
 
   describe('on a narrow screen', () => {
