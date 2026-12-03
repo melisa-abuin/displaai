@@ -23,6 +23,8 @@ concurrency:
 
 jobs:
   build:
+    # The client id is a variable of this environment, so the build needs it too.
+    environment: github-pages
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
