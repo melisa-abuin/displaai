@@ -157,7 +157,7 @@ describe('App', () => {
     vi.unstubAllGlobals()
   })
 
-  it('shows the email in the sidebar and a settings page with log out', async () => {
+  it('shows a configuration button in the sidebar and a settings page with log out', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
@@ -171,15 +171,19 @@ describe('App', () => {
     queryClient.clear()
     renderApp({ token: 'abc', signOut })
 
-    expect(await screen.findByText('me@example.com')).toBeInTheDocument()
     expect(window.location.pathname).toBe('/settings/folders')
     expect(
       screen.queryByRole('button', { name: 'Sign out' }),
     ).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Configuration' }),
+    )
     expect(window.location.pathname).toBe('/settings')
     expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument()
     expect(screen.getByText(__APP_VERSION__)).toBeInTheDocument()
+    expect(
+      await screen.findByText('Logged in with: me@example.com'),
+    ).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Log out' }))
     expect(signOut).toHaveBeenCalled()
     vi.unstubAllGlobals()

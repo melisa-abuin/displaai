@@ -21,9 +21,10 @@ export function SignIn() {
         />
         <h1 className={styles.title}>Displaai</h1>
         <p className={styles.tagline}>
-          A free web app to browse, map, tag and edit the photos you already
-          keep in Google Drive.
+          Displaai is a free web app to browse, map, tag and edit the photos
+          you already keep…
         </p>
+        <p className={styles.source}>…in Google Drive</p>
         <Button className={styles.signInButton} onClick={() => void connectDrive()}>
           Sign in with Google
         </Button>
@@ -34,17 +35,25 @@ export function SignIn() {
         )}
         {error && <p role="alert">{error}</p>}
         {folder?.supported && (
-          <div className={styles.local}>
-            <p>or keep your photos on this computer</p>
-            {folder.needsAccess && (
-              <Button variant="outline" onClick={() => void reconnectFolder()}>
-                Reopen your folders
+          <>
+            <div className={styles.divider} role="separator">
+              <span>or</span>
+            </div>
+            <div className={styles.local}>
+              <p className={styles.source}>…on your device</p>
+              {folder.needsAccess && (
+                <Button
+                  variant="outline"
+                  onClick={() => void reconnectFolder()}
+                >
+                  Reopen your folders
+                </Button>
+              )}
+              <Button variant="outline" onClick={() => void addFolder()}>
+                {folder.needsAccess ? 'Add another folder' : 'Open a folder'}
               </Button>
-            )}
-            <Button variant="outline" onClick={() => void addFolder()}>
-              {folder.needsAccess ? 'Add another folder' : 'Open a folder'}
-            </Button>
-          </div>
+            </div>
+          </>
         )}
       </section>
 

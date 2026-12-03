@@ -77,14 +77,12 @@
 .bubble {
   position: absolute;
   right: 28px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--primary-black);
-  color: #fff;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
   font-size: 0.85rem;
   font-weight: 600;
   line-height: 1.2;
+  text-decoration: underline var(--secondary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
   white-space: nowrap;
   transform: translateY(-50%) translateX(8px);
   opacity: 0;

@@ -445,7 +445,10 @@ function Viewer() {
         ) : (
           <div className={styles.loader} role="status">
             <img src={`${import.meta.env.BASE_URL}loader.gif`} alt="" />
-            <p>Loading&hellip;</p>
+            <p>Organizing your pictures&hellip;</p>
+            <div className={styles.progress} aria-hidden="true">
+              <div className={styles.progressBar} />
+            </div>
           </div>
         )}
       </main>

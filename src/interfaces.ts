@@ -238,6 +238,7 @@ export interface TimelineMonth {
   key: number
   year?: number
   label: string
+  shortLabel: string
   /** Index of the month's heading in the list. */
   itemIndex: number
 }

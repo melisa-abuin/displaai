@@ -26,11 +26,11 @@ export const TagFilters = memo(function TagFilters({
 
   return (
     <section className={styles.filters} aria-label="Filter by tag">
-      <div className={styles.filtersHeader}>
-        <h2 className={styles.filtersTitle}>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>
           <button
             type="button"
-            className={styles.filtersToggle}
+            className={styles.sectionToggle}
             aria-expanded={isOpen}
             onClick={onToggle}
           >
