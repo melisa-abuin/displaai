@@ -249,7 +249,7 @@ export function Timeline({
           style={{ top: bubbleFraction * railHeight }}
           aria-hidden="true"
         >
-          {bubbleMonth.label}
+          {bubbleMonth.shortLabel}
         </span>
       </div>
     </div>

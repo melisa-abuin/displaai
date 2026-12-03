@@ -311,6 +311,7 @@ export function Gallery({
             key: month.key,
             year: month.year,
             label: month.label,
+            shortLabel: month.shortLabel,
             itemIndex: result.length,
           })
           result.push({
