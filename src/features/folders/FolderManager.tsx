@@ -117,7 +117,7 @@ export function FolderManager({
     (index?.children.get(folder.id)?.length ?? 0) > 0
   const sourceOf = (folder: DriveFolder) =>
     isLocalId(folder.id)
-      ? 'This computer'
+      ? 'This device'
       : folder.ownedByMe
         ? 'Own drive'
         : 'Shared with me'

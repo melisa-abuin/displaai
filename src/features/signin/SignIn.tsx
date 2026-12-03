@@ -6,8 +6,14 @@ import styles from './SignIn.module.css'
 
 export function SignIn() {
   const { isConfigured } = useAuth()
-  const { connections, error, connectDrive, addFolder, reconnectFolder } =
-    useConnections()
+  const {
+    connections,
+    error,
+    connectDrive,
+    addFolder,
+    addPhotos,
+    reconnectFolder,
+  } = useConnections()
   const folder = connections.find((c) => c.kind === 'local')
   const privacyUrl = `${import.meta.env.BASE_URL}privacy.html`
   const aboutRef = useRef<HTMLDialogElement>(null)
@@ -49,9 +55,15 @@ export function SignIn() {
                   Reopen your folders
                 </Button>
               )}
-              <Button variant="outline" onClick={() => void addFolder()}>
-                {folder.needsAccess ? 'Add another folder' : 'Open a folder'}
-              </Button>
+              {folder.canPickFolder ? (
+                <Button variant="outline" onClick={() => void addFolder()}>
+                  {folder.needsAccess ? 'Add another folder' : 'Open a folder'}
+                </Button>
+              ) : (
+                <Button variant="outline" onClick={() => void addPhotos()}>
+                  Add photos
+                </Button>
+              )}
             </div>
           </>
         )}

@@ -1,6 +1,14 @@
 ﻿import type { ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { LocalFolderState, LocalRoot } from '../interfaces'
+import { DEVICE_ROOT_NAME } from './constants'
+import {
+  clearDeviceDirectory,
+  isDeviceStorageSupported,
+  openDeviceDirectory,
+  pickPhotoFiles,
+  saveFilesTo,
+} from './deviceStorage'
 import { LocalFolderContext } from './localFolderContext'
 import {
   hasFolderAccess,
@@ -15,14 +23,16 @@ const errorMessage = (e: unknown) =>
 
 export function LocalFolderProvider({ children }: { children: ReactNode }) {
   const supported = isFolderPickerSupported()
-  const [loading, setLoading] = useState(supported)
+  const canAddPhotos = isDeviceStorageSupported()
+  const canRemember = supported || canAddPhotos
+  const [loading, setLoading] = useState(canRemember)
   // Folders that can be used right away, and remembered ones that need the user to allow access again.
   const [roots, setRoots] = useState<LocalRoot[]>([])
   const [pending, setPending] = useState<LocalRoot[]>([])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!supported) return
+    if (!canRemember) return
     let cancelled = false
     void (async () => {
       try {
@@ -42,7 +52,7 @@ export function LocalFolderProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [supported])
+  }, [canRemember])
 
   const add = useCallback(async () => {
     setError(null)
@@ -84,9 +94,42 @@ export function LocalFolderProvider({ children }: { children: ReactNode }) {
     }
   }, [roots, pending])
 
+  const addPhotos = useCallback(async () => {
+    setError(null)
+    try {
+      const files = await pickPhotoFiles()
+      if (files.length === 0) return null
+      const dir = await openDeviceDirectory()
+      if ((await saveFilesTo(dir, files)) === 0) {
+        setError('None of the selected files are photos or videos.')
+        return null
+      }
+      const existing = [...roots, ...pending].find((root) => root.device)
+      if (existing) {
+        // A new list makes the library look at the folder again.
+        setRoots([...roots])
+        return existing
+      }
+      const root: LocalRoot = {
+        key: crypto.randomUUID(),
+        name: DEVICE_ROOT_NAME,
+        handle: dir,
+        device: true,
+      }
+      await saveRoots([...roots, ...pending, root])
+      setRoots([...roots, root])
+      return root
+    } catch (e) {
+      setError(errorMessage(e))
+      return null
+    }
+  }, [roots, pending])
+
   const remove = useCallback(
     async (key: string) => {
       const keep = (list: LocalRoot[]) => list.filter((r) => r.key !== key)
+      if ([...roots, ...pending].some((r) => r.key === key && r.device))
+        await clearDeviceDirectory()
       await saveRoots([...keep(roots), ...keep(pending)])
       setRoots(keep(roots))
       setPending(keep(pending))
@@ -113,24 +156,40 @@ export function LocalFolderProvider({ children }: { children: ReactNode }) {
   }, [roots, pending])
 
   const forgetAll = useCallback(async () => {
+    if ([...roots, ...pending].some((root) => root.device))
+      await clearDeviceDirectory()
     setRoots([])
     setPending([])
     await saveRoots([])
-  }, [])
+  }, [roots, pending])
 
   const value = useMemo<LocalFolderState>(
     () => ({
       supported,
+      canAddPhotos,
       loading,
       roots,
       pending,
       error,
       add,
+      addPhotos,
       remove,
       reconnect,
       forgetAll,
     }),
-    [supported, loading, roots, pending, error, add, remove, reconnect, forgetAll],
+    [
+      supported,
+      canAddPhotos,
+      loading,
+      roots,
+      pending,
+      error,
+      add,
+      addPhotos,
+      remove,
+      reconnect,
+      forgetAll,
+    ],
   )
 
   return (

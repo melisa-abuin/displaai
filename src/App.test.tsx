@@ -17,11 +17,13 @@ vi.mock('./drive/store', () => ({
 
 const LOCAL_FOLDER: LocalFolderState = {
   supported: false,
+  canAddPhotos: false,
   loading: false,
   roots: [],
   pending: [],
   error: null,
   add: vi.fn(async () => null),
+  addPhotos: vi.fn(async () => null),
   remove: vi.fn(async () => {}),
   reconnect: vi.fn(async () => false),
   forgetAll: vi.fn(async () => {}),

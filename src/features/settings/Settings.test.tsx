@@ -18,6 +18,7 @@ function renderSettings(props: Partial<Parameters<typeof Settings>[0]> = {}) {
     error: null,
     connectDrive: vi.fn(),
     addFolder: vi.fn(),
+    addPhotos: vi.fn(),
     removeFolder: vi.fn(),
     reconnectFolder: vi.fn(),
     disconnect: vi.fn(),

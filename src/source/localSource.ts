@@ -25,6 +25,8 @@ class RescanError extends Error {
 interface Sidecar {
   /** Properties (the tags) per photo path, relative to the folder holding the sidecar. */
   photos: Record<string, Record<string, string>>
+  /** Original modified time (ms) per photo path, for photos copied into the app's storage. */
+  modified?: Record<string, number>
 }
 
 // Every id starts with the key of the picked folder it lives in.
@@ -164,7 +166,7 @@ export function createLocalSource(roots: readonly LocalRoot[]): MediaSource {
     folders: IndexedFolder[],
     onProgress: () => void,
   ) {
-    const { photos: tags } = await loadSidecar(root.key)
+    const { photos: tags, modified } = await loadSidecar(root.key)
     folders.push({ id: root.key, name: root.name, ownedByMe: true })
     // A folder that was picked on its own before its parent was has its own
     // sidecar; its tags move into the parent's so they aren't lost.
@@ -208,7 +210,9 @@ export function createLocalSource(roots: readonly LocalRoot[]): MediaSource {
             thumbnailLink: urlFor(photoId, file),
             // Object URLs die with the page, so a persisted one must always be refreshed.
             thumbnailAt: 0,
-            createdTime: new Date(file.lastModified).toISOString(),
+            createdTime: new Date(
+              modified?.[relativePath(photoId)] ?? file.lastModified,
+            ).toISOString(),
             size: String(file.size),
             appProperties: tags[relativePath(photoId)],
           })
@@ -289,12 +293,19 @@ export function createLocalSource(roots: readonly LocalRoot[]): MediaSource {
       const from = relativePath(pathOf(photoId))
       const to = relativePath(joinId(parentId, name))
       renamed.set(photoId, joinId(parentId, name))
-      const { photos } = await loadSidecar(key)
+      const { photos, modified } = await loadSidecar(key)
+      let changed = false
       if (photos[from]) {
         photos[to] = photos[from]
         delete photos[from]
-        await saveSidecar(key)
+        changed = true
       }
+      if (modified?.[from] !== undefined) {
+        modified[to] = modified[from]
+        delete modified[from]
+        changed = true
+      }
+      if (changed) await saveSidecar(key)
       return name
     },
     async trashPhoto(photoId) {

@@ -18,7 +18,10 @@ export function pickFolder(): Promise<FileSystemDirectoryHandle> {
 
 /** Whether the folder can be read and written without asking the user again. */
 export async function hasFolderAccess(handle: FileSystemDirectoryHandle) {
-  return (await (handle as PermissionedHandle).queryPermission(OPTIONS)) === 'granted'
+  const { queryPermission } = handle as Partial<PermissionedHandle>
+  // Browsers without the permission methods only hold folders of their own storage.
+  if (!queryPermission) return true
+  return (await queryPermission.call(handle, OPTIONS)) === 'granted'
 }
 
 /** Must be called from a click: asks the user to allow the remembered folder again. */

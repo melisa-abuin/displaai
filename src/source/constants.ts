@@ -43,3 +43,11 @@ export const LOCAL_ID_PATTERN =
 export const DRIVE_CONNECTION_NAME = 'Google Drive'
 
 export const LOCAL_CONNECTION_NAME = 'Folder on this computer'
+
+/** The folder of the app's own storage holding the photos added with the file picker. */
+export const DEVICE_DIRECTORY = 'photos'
+
+export const DEVICE_ROOT_NAME = 'Photos on this device'
+
+/** What the file picker offers. */
+export const PHOTO_PICKER_ACCEPT = 'image/*,video/*'

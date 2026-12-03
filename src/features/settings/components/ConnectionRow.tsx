@@ -20,17 +20,31 @@ function status(connection: Connection, scanned: number | undefined): string {
 }
 
 export function ConnectionRow({ connection }: { connection: Connection }) {
-  const { connectDrive, addFolder, removeFolder, reconnectFolder, disconnect } =
-    useConnections()
+  const {
+    connectDrive,
+    addFolder,
+    addPhotos,
+    removeFolder,
+    reconnectFolder,
+    disconnect,
+  } = useConnections()
   const scanned = useScanCounts()[connection.kind]
-  const { kind, connected, needsAccess, supported, folders } = connection
+  const { kind, connected, needsAccess, supported, folders, canPickFolder } =
+    connection
   const isDrive = kind === 'drive'
   const hasAny = connected || needsAccess
   const connectLabel = !hasAny
     ? 'Connect'
     : isDrive
       ? 'Switch account'
-      : 'Add folder'
+      : canPickFolder
+        ? 'Add folder'
+        : 'Add photos'
+  const connect = () => {
+    if (isDrive) void connectDrive()
+    else if (canPickFolder) void addFolder()
+    else void addPhotos()
+  }
   return (
     <>
       <div className={styles.row}>
@@ -53,7 +67,7 @@ export function ConnectionRow({ connection }: { connection: Connection }) {
             <Button
               small
               variant={hasAny ? 'outline' : undefined}
-              onClick={() => void (isDrive ? connectDrive() : addFolder())}
+              onClick={connect}
             >
               {connectLabel}
             </Button>

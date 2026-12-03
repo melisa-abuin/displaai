@@ -11,7 +11,7 @@ export const FOLDER_SECTIONS: readonly {
   title: string
 }[] = [
   { kind: 'drive', title: 'Google Drive' },
-  { kind: 'local', title: 'This computer' },
+  { kind: 'local', title: 'This device' },
 ]
 
 export const VIEW_MODE_OPTIONS: readonly { value: ViewMode; label: string }[] =

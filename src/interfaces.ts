@@ -330,18 +330,22 @@ export interface MediaSource {
   getAccountLabel(): Promise<string | null>
 }
 
-/** A folder on this computer the user picked. */
+/** A folder on this computer the user picked, or the photos added to this device with the file picker. */
 export interface LocalRoot {
   /** Stable id; prefixes the ids of everything inside the folder. */
   key: string
   name: string
   handle: FileSystemDirectoryHandle
+  /** Photos copied into the app's own storage (for browsers that can't open folders). */
+  device?: boolean
 }
 
 /** The folders on this computer, as a connection the user can switch to. */
 export interface LocalFolderState {
   /** Whether this browser can open folders (Chrome and other Chromium browsers). */
   supported: boolean
+  /** Whether photos can be added with the file picker and kept in the app's storage. */
+  canAddPhotos: boolean
   /** The remembered folders are still being looked up. */
   loading: boolean
   /** Folders in use. */
@@ -351,6 +355,8 @@ export interface LocalFolderState {
   error: string | null
   /** Asks the user for a folder and remembers it; resolves with it, or null if none was added. */
   add: () => Promise<LocalRoot | null>
+  /** Asks the user for photos and keeps copies of them; resolves with where they are, or null if none was added. */
+  addPhotos: () => Promise<LocalRoot | null>
   remove: (key: string) => Promise<void>
   /** Resolves with whether the user allowed access to any remembered folder. */
   reconnect: () => Promise<boolean>
@@ -374,7 +380,12 @@ export interface Connection {
   folders: ConnectionFolder[]
   /** Remembered folders must be allowed again before they can be used. */
   needsAccess: boolean
+  /** Whether photos can be brought in at all, by folder or with the file picker. */
   supported: boolean
+  /** Whether this browser can open whole folders. */
+  canPickFolder: boolean
+  /** Whether photos can be added with the file picker. */
+  canAddPhotos: boolean
 }
 
 export interface ConnectionsState {
@@ -387,6 +398,8 @@ export interface ConnectionsState {
   connectDrive: () => Promise<void>
   /** Adds another folder from this computer. */
   addFolder: () => Promise<void>
+  /** Adds photos picked with the file picker, for browsers that can't open folders. */
+  addPhotos: () => Promise<void>
   removeFolder: (key: string) => Promise<void>
   reconnectFolder: () => Promise<void>
   disconnect: (kind: SourceKind) => Promise<void>

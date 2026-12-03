@@ -50,6 +50,11 @@ export function ConnectionsProvider({ children }: { children: ReactNode }) {
     if (root) connectNewLocalRoots([root.key])
   }, [local])
 
+  const addPhotos = useCallback(async () => {
+    const root = await local.addPhotos()
+    if (root) connectNewLocalRoots([root.key])
+  }, [local])
+
   const removeFolder = useCallback(
     async (key: string) => {
       await local.remove(key)
@@ -92,6 +97,8 @@ export function ConnectionsProvider({ children }: { children: ReactNode }) {
           folders: [],
           needsAccess: false,
           supported: true,
+          canPickFolder: false,
+          canAddPhotos: false,
         },
         {
           kind: 'local',
@@ -110,7 +117,9 @@ export function ConnectionsProvider({ children }: { children: ReactNode }) {
             })),
           ],
           needsAccess: local.pending.length > 0,
-          supported: local.supported,
+          supported: local.supported || local.canAddPhotos,
+          canPickFolder: local.supported,
+          canAddPhotos: local.canAddPhotos,
         },
       ],
       source,
@@ -118,6 +127,7 @@ export function ConnectionsProvider({ children }: { children: ReactNode }) {
       error: auth.error ?? local.error,
       connectDrive,
       addFolder,
+      addPhotos,
       removeFolder,
       reconnectFolder,
       disconnect,
@@ -129,12 +139,14 @@ export function ConnectionsProvider({ children }: { children: ReactNode }) {
       local.roots,
       local.pending,
       local.supported,
+      local.canAddPhotos,
       local.loading,
       local.error,
       auth.error,
       source,
       connectDrive,
       addFolder,
+      addPhotos,
       removeFolder,
       reconnectFolder,
       disconnect,
