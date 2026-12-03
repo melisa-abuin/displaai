@@ -4,8 +4,28 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { AuthContext } from './auth/context'
-import type { AuthState } from './interfaces'
+import type { AuthState, LocalFolderState } from './interfaces'
 import { queryClient } from './queryClient'
+import { ConnectionsProvider } from './source/ConnectionsProvider'
+import { LocalFolderContext } from './source/localFolderContext'
+
+// jsdom has no IndexedDB, which the library index persists to.
+vi.mock('./drive/store', () => ({
+  readAll: async () => ({ photos: [], folders: [], meta: {} }),
+  writeBatch: async () => {},
+}))
+
+const LOCAL_FOLDER: LocalFolderState = {
+  supported: false,
+  loading: false,
+  roots: [],
+  pending: [],
+  error: null,
+  add: vi.fn(async () => null),
+  remove: vi.fn(async () => {}),
+  reconnect: vi.fn(async () => false),
+  forgetAll: vi.fn(async () => {}),
+}
 
 function renderApp(auth: Partial<AuthState>) {
   const value: AuthState = {
@@ -19,7 +39,11 @@ function renderApp(auth: Partial<AuthState>) {
   return render(
     <QueryClientProvider client={queryClient}>
       <AuthContext.Provider value={value}>
-        <App />
+        <LocalFolderContext.Provider value={LOCAL_FOLDER}>
+          <ConnectionsProvider>
+            <App />
+          </ConnectionsProvider>
+        </LocalFolderContext.Provider>
       </AuthContext.Provider>
     </QueryClientProvider>,
   )
@@ -51,16 +75,27 @@ describe('App', () => {
             { id: 'f1', name: 'Holidays', parents: ['f0'] },
             { id: 'f2', name: '1d' },
           ]
-        } else if (q.get('fields')?.includes('parents')) {
-          files = [{ parents: ['f1'] }, { parents: ['f1'] }]
         } else {
-          files = [{ id: 'p1', name: 'beach.jpg', mimeType: 'image/jpeg' }]
+          files = [
+            {
+              id: 'p1',
+              name: 'beach.jpg',
+              mimeType: 'image/jpeg',
+              parents: ['f1'],
+            },
+            {
+              id: 'p2',
+              name: 'sea.jpg',
+              mimeType: 'image/jpeg',
+              parents: ['f1'],
+            },
+          ]
         }
         return new Response(JSON.stringify({ files }), { status: 200 })
       }),
     )
     window.localStorage.setItem(
-      'drive-photos:connected-folders',
+      'displaai:connected-folders',
       JSON.stringify([{ id: 'f1', recursive: false }]),
     )
     renderApp({ token: 'abc' })
@@ -96,10 +131,15 @@ describe('App', () => {
             { id: 'f0', name: 'Trips' },
             { id: 'f1', name: 'Holidays', parents: ['f0'] },
           ]
-        } else if (q.get('fields')?.includes('parents')) {
-          files = [{ parents: ['f1'] }]
         } else {
-          files = []
+          files = [
+            {
+              id: 'p1',
+              name: 'beach.jpg',
+              mimeType: 'image/jpeg',
+              parents: ['f1'],
+            },
+          ]
         }
         return new Response(JSON.stringify({ files }), { status: 200 })
       }),
@@ -108,7 +148,7 @@ describe('App', () => {
     window.history.replaceState(null, '', '/settings/folders')
     renderApp({ token: 'abc' })
 
-    await userEvent.click(await screen.findByRole('button', { name: /Trips/ }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Trips' }))
     expect(window.location.pathname).toBe('/settings/folders/f0')
     expect(screen.getByRole('button', { name: 'My Drive' })).toBeInTheDocument()
     expect(await screen.findByText('Holidays')).toBeInTheDocument()

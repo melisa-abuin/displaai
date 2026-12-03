@@ -18,14 +18,12 @@ function indexedParent(photo: DrivePhoto): string | undefined {
 
 /** State and actions for saving, renaming or trashing the edited photo. */
 export function useSaveForm({
-  token,
   photo,
   source,
   state,
   regions,
   onClose,
 }: {
-  token: string
   photo: DrivePhoto
   source: HTMLCanvasElement
   state: EditState
@@ -42,9 +40,9 @@ export function useSaveForm({
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ error: boolean; text: string }>()
   const [trashConfirming, setTrashConfirming] = useState(false)
-  const save = useSaveEditedPhoto(token)
-  const rename = useRenamePhoto(token)
-  const trash = useTrashPhoto(token)
+  const save = useSaveEditedPhoto()
+  const rename = useRenamePhoto()
+  const trash = useTrashPhoto()
   const originalExt = photo.name.match(/\.([^./\\]+)$/)?.[1]
 
   const chooseMode = (next: SaveMode) => {

@@ -31,7 +31,7 @@ export const SYNC_STALE_MS = 1000 * 60 * 15 // 15 minutes
 
 export const BULK_TAG_CONCURRENCY = 4
 
-export const DB_NAME = 'drive-photos-displayer'
+export const DB_NAME = 'displaai'
 
 export const DB_VERSION = 3
 
@@ -55,3 +55,6 @@ export const THUMBNAIL_CONCURRENCY = 2
 
 /** How long a photo whose link refresh failed waits before it is tried again. */
 export const THUMBNAIL_RETRY_MS = 1000 * 15
+
+// Responses to a stale change cursor: the history it pointed to is gone.
+export const INVALID_CURSOR_STATUSES = [400, 404, 410]

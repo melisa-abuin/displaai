@@ -8,7 +8,7 @@ describe('useMediaKinds', () => {
   it('stores the chosen kinds in a stable order', () => {
     const { result } = renderHook(() => useMediaKinds())
     act(() => result.current[1](new Set(['videos', 'images'])))
-    expect(window.localStorage.getItem('drive-photos:media-kinds')).toBe(
+    expect(window.localStorage.getItem('displaai:media-kinds')).toBe(
       '["images","videos"]',
     )
     expect([...result.current[0]]).toEqual(['images', 'videos'])

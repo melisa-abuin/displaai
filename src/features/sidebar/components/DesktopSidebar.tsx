@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react'
-import { useUserEmail } from '../../../drive/hooks'
+import { useAccountLabel } from '../../../drive/hooks'
 import type { ViewMode } from '../../../interfaces'
 import { SettingsIcon } from '../../../ui/icons/Icons'
 import { VIEW_MODE_OPTIONS } from '../constants'
 import styles from '../Sidebar.module.css'
 
 function Account({
-  token,
   isSettingsOpen,
   onOpenSettings,
-}: Pick<DesktopSidebarProps, 'token' | 'isSettingsOpen' | 'onOpenSettings'>) {
-  const { data: email } = useUserEmail(token)
+}: Pick<DesktopSidebarProps, 'isSettingsOpen' | 'onOpenSettings'>) {
+  const { data: email } = useAccountLabel()
   return (
     <div className={styles.account}>
       <span className={styles.email} title={email ?? undefined}>
@@ -30,7 +29,6 @@ function Account({
 }
 
 interface DesktopSidebarProps {
-  token: string
   mode: ViewMode
   isSettingsOpen: boolean
   onModeChange: (mode: ViewMode) => void
@@ -40,7 +38,6 @@ interface DesktopSidebarProps {
 }
 
 export function DesktopSidebar({
-  token,
   mode,
   isSettingsOpen,
   onModeChange,
@@ -72,7 +69,6 @@ export function DesktopSidebar({
       </div>
       {children}
       <Account
-        token={token}
         isSettingsOpen={isSettingsOpen}
         onOpenSettings={onOpenSettings}
       />

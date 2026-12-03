@@ -1,0 +1,45 @@
+/** Tags of local photos, kept in the picked folder since files can't hold custom properties. */
+export const LOCAL_SIDECAR_NAME = '.displaai.json'
+
+/** Where "deleted" local photos are moved, so they can still be restored by hand. */
+export const LOCAL_TRASH_NAME = '.displaai-trash'
+
+export const LOCAL_MIME_BY_EXTENSION: Record<string, string> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  avif: 'image/avif',
+  bmp: 'image/bmp',
+  heic: 'image/heic',
+  heif: 'image/heif',
+  mp4: 'video/mp4',
+  m4v: 'video/mp4',
+  mov: 'video/quicktime',
+  webm: 'video/webm',
+}
+
+export const HANDLE_DB_NAME = 'displaai-local'
+
+export const HANDLE_STORE = 'handles'
+
+/** Folders that are never scanned: system or tool folders that hold no photos of the user's. */
+export const LOCAL_SKIPPED_FOLDERS = [
+  'node_modules',
+  '$recycle.bin',
+  'system volume information',
+]
+
+export const ROOTS_KEY = 'roots'
+
+/** Where the single folder of the first version was kept. */
+export const LEGACY_ROOT_KEY = 'root'
+
+/** The key of a picked folder (a UUID) and, after a slash, the path inside it; no Drive id looks like this. */
+export const LOCAL_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(\/|$)/i
+
+export const DRIVE_CONNECTION_NAME = 'Google Drive'
+
+export const LOCAL_CONNECTION_NAME = 'Folder on this computer'

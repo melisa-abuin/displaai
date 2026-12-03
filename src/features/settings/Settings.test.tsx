@@ -1,19 +1,34 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ConnectionsState } from '../../interfaces'
 import { formatNumber } from '../../lib/format'
+import { ConnectionsContext } from '../../source/connectionsContext'
 import { Settings } from './Settings'
 
 function renderSettings(props: Partial<Parameters<typeof Settings>[0]> = {}) {
   const handlers = {
-    onSignOut: vi.fn(),
     onManageFolders: vi.fn(),
     onManageViews: vi.fn(),
   }
+  const connections: ConnectionsState = {
+    connections: [],
+    source: null,
+    loading: false,
+    error: null,
+    connectDrive: vi.fn(),
+    addFolder: vi.fn(),
+    removeFolder: vi.fn(),
+    reconnectFolder: vi.fn(),
+    disconnect: vi.fn(),
+    disconnectAll: vi.fn(),
+  }
   render(
-    <Settings connectedCount={1234} viewCount={2} {...handlers} {...props} />,
+    <ConnectionsContext.Provider value={connections}>
+      <Settings connectedCount={1234} viewCount={2} {...handlers} {...props} />
+    </ConnectionsContext.Provider>,
   )
-  return handlers
+  return { ...handlers, onSignOut: connections.disconnectAll }
 }
 
 describe('Settings', () => {

@@ -6,6 +6,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { AuthProvider } from './auth/AuthProvider.tsx'
+import { ConnectionsProvider } from './source/ConnectionsProvider.tsx'
+import { LocalFolderProvider } from './source/LocalFolderProvider.tsx'
 import { ErrorBoundary } from './ui/ErrorBoundary.tsx'
 import './index.css'
 import { persister, queryClient } from './queryClient.ts'
@@ -16,7 +18,11 @@ createRoot(document.getElementById('root')!).render(
       {__NPM_LIFECYCLE_EVENT__ === 'dev:nocache' ? (
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
-            <App />
+            <LocalFolderProvider>
+              <ConnectionsProvider>
+                <App />
+              </ConnectionsProvider>
+            </LocalFolderProvider>
           </AuthProvider>
         </QueryClientProvider>
       ) : (
@@ -33,7 +39,11 @@ createRoot(document.getElementById('root')!).render(
           }}
         >
           <AuthProvider>
-            <App />
+            <LocalFolderProvider>
+              <ConnectionsProvider>
+                <App />
+              </ConnectionsProvider>
+            </LocalFolderProvider>
           </AuthProvider>
         </PersistQueryClientProvider>
       )}

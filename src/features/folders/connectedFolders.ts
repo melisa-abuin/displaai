@@ -51,6 +51,18 @@ function write(entries: readonly ConnectedFolder[]) {
   listeners.forEach((listener) => listener())
 }
 
+/**
+ * Connects picked folders that aren't connected yet, with their subfolders:
+ * they were picked to be browsed, so nobody should have to tick them again.
+ */
+export function connectNewLocalRoots(keys: readonly string[]) {
+  const current = read()
+  const known = new Set(current.map((entry) => entry.id))
+  const added = keys.filter((key) => !known.has(key))
+  if (added.length === 0) return
+  write([...current, ...added.map((id) => ({ id, recursive: true }))])
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener)
   window.addEventListener('storage', listener)

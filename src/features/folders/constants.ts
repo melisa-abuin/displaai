@@ -1,1 +1,1 @@
-export const CONNECTED_FOLDERS_STORAGE_KEY = 'drive-photos:connected-folders'
+export const CONNECTED_FOLDERS_STORAGE_KEY = 'displaai:connected-folders'

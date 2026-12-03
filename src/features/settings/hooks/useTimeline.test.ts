@@ -13,6 +13,6 @@ describe('useTimeline', () => {
     const { result } = renderHook(() => useTimeline())
     act(() => result.current[1](false))
     expect(result.current[0]).toBe(false)
-    expect(window.localStorage.getItem('drive-photos:timeline')).toBe('false')
+    expect(window.localStorage.getItem('displaai:timeline')).toBe('false')
   })
 })

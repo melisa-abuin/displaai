@@ -6,7 +6,7 @@ import { Sidebar } from './Sidebar'
 
 vi.mock('../../drive/hooks', () => ({
   useLibraryStatus: () => ({ isLoading: false, error: null }),
-  useUserEmail: () => ({ data: 'me@example.com' }),
+  useAccountLabel: () => ({ data: 'me@example.com' }),
 }))
 
 const folder = (id: string, name: string, photoCount = 3) => ({
@@ -33,7 +33,6 @@ function renderSidebar(props: Partial<Parameters<typeof Sidebar>[0]> = {}) {
   }
   render(
     <Sidebar
-      token="token"
       albums={ALBUMS}
       allPhotosCount={9}
       tags={[

@@ -1,24 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { Button } from '../../ui/Button'
-import { fetchPhotoBlob } from '../../drive/api'
+import { useMediaSource } from '../../source/context'
 import type { DrivePhoto } from '../../interfaces'
 import { decodeForEditing } from './utils/edit'
 import { Editor } from './components/Editor'
 import styles from './PhotoEditor.module.css'
 
 export function PhotoEditor({
-  token,
   photo,
   onClose,
 }: {
-  token: string
   photo: DrivePhoto
   onClose: () => void
 }) {
+  const mediaSource = useMediaSource()
   const { data: blob, error: loadError } = useQuery({
     queryKey: ['drive', 'photo-blob', photo.id],
-    queryFn: () => fetchPhotoBlob(token, photo.id),
+    queryFn: () => mediaSource.fetchBlob(photo.id),
     staleTime: 1000 * 30,
     gcTime: 0,
     meta: { persist: false },
@@ -50,7 +49,7 @@ export function PhotoEditor({
       aria-label={`Edit ${photo.name}`}
     >
       {source ? (
-        <Editor token={token} photo={photo} source={source} onClose={onClose} />
+        <Editor photo={photo} source={source} onClose={onClose} />
       ) : (
         <div className={styles.loading} role="status">
           {failure ? (

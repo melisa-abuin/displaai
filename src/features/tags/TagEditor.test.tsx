@@ -27,7 +27,7 @@ describe('TagEditor', () => {
   beforeEach(() => mutate.mockClear())
 
   it('adds a typed tag using the spelling of an existing one', async () => {
-    render(<TagEditor token="t" photos={[photo('p1')]} />)
+    render(<TagEditor photos={[photo('p1')]} />)
     await userEvent.type(
       screen.getByRole('combobox', { name: 'Add a tag' }),
       'BEACH{Enter}',
@@ -38,7 +38,7 @@ describe('TagEditor', () => {
   })
 
   it('offers to create a tag that does not exist yet', async () => {
-    render(<TagEditor token="t" photos={[photo('p1')]} />)
+    render(<TagEditor photos={[photo('p1')]} />)
     await userEvent.type(
       screen.getByRole('combobox', { name: 'Add a tag' }),
       'sunset',
@@ -50,7 +50,7 @@ describe('TagEditor', () => {
   })
 
   it('does not suggest tags every photo already has', async () => {
-    render(<TagEditor token="t" photos={[photo('p1', 'beach')]} />)
+    render(<TagEditor photos={[photo('p1', 'beach')]} />)
     await userEvent.type(
       screen.getByRole('combobox', { name: 'Add a tag' }),
       'b',
@@ -66,13 +66,13 @@ describe('TagEditor', () => {
     ]
 
     it('marks tags only some photos have', () => {
-      render(<TagEditor token="t" photos={photos} />)
+      render(<TagEditor photos={photos} />)
       expect(screen.getByTitle(/^On 2 of 3 photos/)).toHaveTextContent('beach')
       expect(screen.getByTitle(/^On 1 of 3 photos/)).toHaveTextContent('city')
     })
 
     it('adds a partial tag only to the photos missing it', async () => {
-      render(<TagEditor token="t" photos={photos} />)
+      render(<TagEditor photos={photos} />)
       await userEvent.click(
         screen.getByRole('button', { name: 'Add tag beach to all' }),
       )
@@ -82,7 +82,7 @@ describe('TagEditor', () => {
     })
 
     it('removes a tag only from the photos that have it', async () => {
-      render(<TagEditor token="t" photos={photos} />)
+      render(<TagEditor photos={photos} />)
       await userEvent.click(
         screen.getByRole('button', { name: 'Remove tag city' }),
       )
@@ -92,7 +92,7 @@ describe('TagEditor', () => {
     })
 
     it('renames a tag only where it is present', async () => {
-      render(<TagEditor token="t" photos={photos} />)
+      render(<TagEditor photos={photos} />)
       await userEvent.click(screen.getByTitle(/^On 1 of 3 photos/))
       const input = screen.getByRole('textbox', { name: 'Rename tag city' })
       await userEvent.clear(input)
