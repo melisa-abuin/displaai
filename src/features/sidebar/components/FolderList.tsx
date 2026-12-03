@@ -1,8 +1,11 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import { useLibraryStatus } from '../../../drive/hooks'
 import type { SidebarAlbum, SidebarView } from '../../../interfaces'
+import { isLocalId } from '../../../source/localSource'
+import { FOLDER_SECTIONS } from '../constants'
 import { visibleAlbums } from '../utils/albumTree'
 import { FolderRow } from './FolderRow'
+import { FolderSection } from './FolderSection'
 import { NavItem } from './NavItem'
 import styles from '../Sidebar.module.css'
 
@@ -34,6 +37,14 @@ export const FolderList = memo(function FolderList({
   onSelectView,
 }: FolderListProps) {
   const { isLoading, error } = useLibraryStatus()
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
+  const toggleSection = (key: string) =>
+    setCollapsed((current) => {
+      const next = new Set(current)
+      if (!next.delete(key)) next.add(key)
+      return next
+    })
+  const visible = albums ? visibleAlbums(albums, expanded) : []
 
   return (
     <nav className={styles.nav}>
@@ -52,26 +63,49 @@ export const FolderList = memo(function FolderList({
         </p>
       )}
       {albums &&
-        visibleAlbums(albums, expanded).map(({ album, hasChildren }) => (
-          <FolderRow
-            key={album.folder.id}
-            album={album}
-            hasChildren={hasChildren}
-            isOpen={expanded.has(album.folder.id)}
-            isCurrent={isBrowseActive && selectedId === album.folder.id}
-            onToggle={onToggle}
-            onSelect={onSelectFolder}
-          />
-        ))}
-      {views.map((view) => (
-        <NavItem
-          key={view.id}
-          label={view.name}
-          count={view.count}
-          isCurrent={selectedViewId === view.id}
-          onClick={() => onSelectView(view.id)}
-        />
-      ))}
+        FOLDER_SECTIONS.map(({ kind, title }) => {
+          const rows = visible.filter(
+            ({ album }) => isLocalId(album.folder.id) === (kind === 'local'),
+          )
+          if (rows.length === 0) return null
+          return (
+            <FolderSection
+              key={kind}
+              title={title}
+              isOpen={!collapsed.has(kind)}
+              onToggle={() => toggleSection(kind)}
+            >
+              {rows.map(({ album, hasChildren }) => (
+                <FolderRow
+                  key={album.folder.id}
+                  album={album}
+                  hasChildren={hasChildren}
+                  isOpen={expanded.has(album.folder.id)}
+                  isCurrent={isBrowseActive && selectedId === album.folder.id}
+                  onToggle={onToggle}
+                  onSelect={onSelectFolder}
+                />
+              ))}
+            </FolderSection>
+          )
+        })}
+      {views.length > 0 && (
+        <FolderSection
+          title="Views"
+          isOpen={!collapsed.has('views')}
+          onToggle={() => toggleSection('views')}
+        >
+          {views.map((view) => (
+            <NavItem
+              key={view.id}
+              label={view.name}
+              count={view.count}
+              isCurrent={selectedViewId === view.id}
+              onClick={() => onSelectView(view.id)}
+            />
+          ))}
+        </FolderSection>
+      )}
     </nav>
   )
 })
