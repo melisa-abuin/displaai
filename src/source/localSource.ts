@@ -8,6 +8,7 @@ import type {
   ScanProgress,
 } from '../interfaces'
 import { createThumbnailMaker, needsThumbnail } from './localThumbnails'
+import { createLocationFinder } from './photoLocation'
 import {
   LOCAL_ID_PATTERN,
   LOCAL_MIME_BY_EXTENSION,
@@ -172,6 +173,7 @@ export function createLocalSource(
     root: LocalRoot,
     photos: IndexedPhoto[],
     folders: IndexedFolder[],
+    locations: ReturnType<typeof createLocationFinder>,
     onProgress: () => void,
   ) {
     const { photos: tags, modified } = await loadSidecar(root.key)
@@ -210,11 +212,13 @@ export function createLocalSource(
         files.map(async (handle) => {
           const file = await handle.getFile()
           const photoId = joinId(id, handle.name)
+          const location = await locations.find(photoId, file)
           photos.push({
             id: photoId,
             name: handle.name,
             mimeType: mimeOf(handle.name)!,
             parents: [id],
+            imageMediaMetadata: location ? { location } : undefined,
             // Made when first shown, not for the whole library at once.
             thumbnailLink: needsThumbnail(file)
               ? undefined
@@ -251,12 +255,16 @@ export function createLocalSource(
     const report = () =>
       onProgress?.({ kind: 'local', count: photos.length + folders.length })
     report()
+    const locations = createLocationFinder()
     // A folder that can't be read must not hide the others.
     await Promise.all(
       roots.map((root) =>
-        scanRoot(root, photos, folders, report).catch(() => undefined),
+        scanRoot(root, photos, folders, locations, report).catch(
+          () => undefined,
+        ),
       ),
     )
+    await locations.save()
     return { photos, folders }
   }
 

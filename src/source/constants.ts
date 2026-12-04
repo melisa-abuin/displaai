@@ -33,6 +33,12 @@ export const LOCAL_SKIPPED_FOLDERS = [
 
 export const ROOTS_KEY = 'roots'
 
+/** Where the GPS position found in each photo is remembered, so photos are only read once. */
+export const LOCATIONS_KEY = 'locations'
+
+/** How many photos are read for their position at once. */
+export const LOCATION_READ_CONCURRENCY = 6
+
 /** Where the single folder of the first version was kept. */
 export const LEGACY_ROOT_KEY = 'root'
 

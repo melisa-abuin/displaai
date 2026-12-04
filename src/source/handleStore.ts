@@ -3,8 +3,12 @@ import {
   HANDLE_DB_NAME,
   HANDLE_STORE,
   LEGACY_ROOT_KEY,
+  LOCATIONS_KEY,
   ROOTS_KEY,
 } from './constants'
+
+/** Latitude and longitude, or null for a photo without a position. */
+export type RememberedLocation = readonly [number, number] | null
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -54,4 +58,26 @@ export async function loadRoots(): Promise<LocalRoot[]> {
 export async function saveRoots(roots: readonly LocalRoot[]) {
   await run('readwrite', (store) => store.put(roots, ROOTS_KEY))
   await run('readwrite', (store) => store.delete(LEGACY_ROOT_KEY))
+}
+
+/** The positions read from photos before, by photo and file version. */
+export async function loadLocations(): Promise<
+  Record<string, RememberedLocation>
+> {
+  try {
+    return (
+      (await run<Record<string, RememberedLocation> | undefined>(
+        'readonly',
+        (store) => store.get(LOCATIONS_KEY),
+      )) ?? {}
+    )
+  } catch {
+    return {}
+  }
+}
+
+export async function saveLocations(
+  locations: Readonly<Record<string, RememberedLocation>>,
+) {
+  await run('readwrite', (store) => store.put(locations, LOCATIONS_KEY))
 }
