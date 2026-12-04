@@ -51,3 +51,6 @@ export const DEVICE_ROOT_NAME = 'Photos on this device'
 
 /** What the file picker offers. */
 export const PHOTO_PICKER_ACCEPT = 'image/*,video/*'
+
+/** Quality (0 to 1) of the JPEG copies made of HEIC photos for display. */
+export const HEIC_JPEG_QUALITY = 0.9

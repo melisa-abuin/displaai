@@ -1,4 +1,4 @@
-﻿import { tagKey } from '../drive/api'
+﻿import { isHeic, tagKey } from '../drive/api'
 import type {
   ChangeSet,
   IndexedFolder,
@@ -7,6 +7,7 @@ import type {
   MediaSource,
   ScanProgress,
 } from '../interfaces'
+import { createHeicConverter } from './heicConverter'
 import {
   LOCAL_ID_PATTERN,
   LOCAL_MIME_BY_EXTENSION,
@@ -67,8 +68,13 @@ async function exists(dir: FileSystemDirectoryHandle, name: string) {
 }
 
 /** A {@link MediaSource} backed by folders on this computer. */
-export function createLocalSource(roots: readonly LocalRoot[]): MediaSource {
+export function createLocalSource(
+  roots: readonly LocalRoot[],
+  /** Called when a photo that had no thumbnail yet (a HEIC being converted) has one. */
+  onThumbnailReady: (photoId: string) => void = () => {},
+): MediaSource {
   const handles = new Map(roots.map((root) => [root.key, root.handle]))
+  const heic = createHeicConverter(onThumbnailReady)
   // Ids are paths; a renamed photo keeps its id until the next scan.
   const renamed = new Map<string, string>()
   const urls = new Map<string, { url: string; stamp: string }>()
@@ -129,6 +135,9 @@ export function createLocalSource(roots: readonly LocalRoot[]): MediaSource {
   }
 
   function urlFor(id: string, file: File) {
+    // Browsers can't show HEIC, so these get a JPEG copy once it is made.
+    if (isHeic({ mimeType: file.type, name: file.name }))
+      return heic.linkFor(id, file)
     const stamp = `${file.lastModified}:${file.size}`
     const known = urls.get(id)
     if (known?.stamp === stamp) return known.url
@@ -207,7 +216,10 @@ export function createLocalSource(roots: readonly LocalRoot[]): MediaSource {
             name: handle.name,
             mimeType: mimeOf(handle.name)!,
             parents: [id],
-            thumbnailLink: urlFor(photoId, file),
+            // HEIC gets its JPEG copy when it is first shown, not for the whole library at once.
+            thumbnailLink: isHeic({ mimeType: file.type, name: handle.name })
+              ? undefined
+              : urlFor(photoId, file),
             // Object URLs die with the page, so a persisted one must always be refreshed.
             thumbnailAt: 0,
             createdTime: new Date(
@@ -262,7 +274,8 @@ export function createLocalSource(roots: readonly LocalRoot[]): MediaSource {
       const result = new Map<string, string | undefined>()
       for (const id of photoIds) {
         try {
-          result.set(id, urlFor(id, await (await locate(id)).handle.getFile()))
+          const link = urlFor(id, await (await locate(id)).handle.getFile())
+          if (link) result.set(id, link)
         } catch {
           // Treated as failed.
         }

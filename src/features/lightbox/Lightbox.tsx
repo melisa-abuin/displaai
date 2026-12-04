@@ -98,7 +98,8 @@ export function Lightbox({
   const { data: blob, error } = useQuery({
     queryKey: ['drive', 'photo-blob', photo.id],
     queryFn: () => source.fetchBlob(photo.id),
-    enabled: !renderedUrl,
+    // Browsers can't show a HEIC file itself; its JPEG link is waited for instead.
+    enabled: !renderedUrl && !isHeic(photo),
     gcTime: 0,
     meta: { persist: false },
   })
@@ -246,6 +247,12 @@ export function Lightbox({
                     alt=""
                     referrerPolicy="no-referrer"
                     className={styles.placeholder}
+                    // Sized like the full image will be, so it doesn't jump when it replaces this one.
+                    style={
+                      meta?.width && meta.height
+                        ? { width: meta.width, height: meta.height }
+                        : undefined
+                    }
                   />
                 )}
                 <div

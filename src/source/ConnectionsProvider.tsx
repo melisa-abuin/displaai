@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useCallback, useMemo } from 'react'
 import { useAuth } from '../auth/context'
 import { createDriveSource } from '../drive/driveSource'
-import { clearIndex } from '../drive/libraryStore'
+import { clearIndex, refetchThumbnail } from '../drive/libraryStore'
 import type { ConnectionsState, MediaSource, SourceKind } from '../interfaces'
 import { connectNewLocalRoots } from '../features/folders/connectedFolders'
 import { ConnectionsContext } from './connectionsContext'
@@ -25,7 +25,8 @@ export function ConnectionsProvider({ children }: { children: ReactNode }) {
     if (local.loading) return null
     const parts: MediaSource[] = []
     if (auth.token) parts.push(createDriveSource(auth.token))
-    if (local.roots.length > 0) parts.push(createLocalSource(local.roots))
+    if (local.roots.length > 0)
+      parts.push(createLocalSource(local.roots, refetchThumbnail))
     return parts.length > 0 ? createMergedSource(parts) : null
   }, [local.loading, local.roots, auth.token])
 
