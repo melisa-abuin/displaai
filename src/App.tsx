@@ -457,6 +457,18 @@ function Viewer() {
 }
 function App() {
   const { source, loading } = useConnections()
+  const navigate = useNavigate()
+  const [sawSignIn, setSawSignIn] = useState(false)
+  const isSignIn = !source && !loading
+  if (isSignIn && !sawSignIn) setSawSignIn(true)
+
+  // Signing in always lands on the gallery, whatever page was open when the session ended.
+  useEffect(() => {
+    if (!source || !sawSignIn) return
+    setSawSignIn(false)
+    navigate(paths.gallery, { replace: true })
+  }, [source, sawSignIn, navigate])
+
   if (!source) return loading ? null : <SignIn />
   return (
     <MediaSourceContext.Provider value={source}>

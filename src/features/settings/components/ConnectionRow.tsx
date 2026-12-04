@@ -20,87 +20,62 @@ function status(connection: Connection, scanned: number | undefined): string {
 }
 
 export function ConnectionRow({ connection }: { connection: Connection }) {
-  const {
-    connectDrive,
-    addFolder,
-    addPhotos,
-    removeFolder,
-    reconnectFolder,
-    disconnect,
-  } = useConnections()
+  const { connectDrive, addFolder, addPhotos, reconnectFolder, disconnect } =
+    useConnections()
   const scanned = useScanCounts()[connection.kind]
-  const { kind, connected, needsAccess, supported, folders, canPickFolder } =
-    connection
+  const { kind, connected, needsAccess, supported, canPickFolder } = connection
   const isDrive = kind === 'drive'
   const hasAny = connected || needsAccess
-  const connectLabel = !hasAny
-    ? 'Connect'
-    : isDrive
-      ? 'Switch account'
-      : canPickFolder
-        ? 'Add folder'
-        : 'Add photos'
+  // Folders are added from the folder manager; here a connection is only made, switched or ended.
   const connect = () => {
     if (isDrive) void connectDrive()
     else if (canPickFolder) void addFolder()
     else void addPhotos()
   }
+  const connectLabel = !isDrive && canPickFolder ? 'Add folder' : 'Add photos'
   return (
-    <>
-      <div className={styles.row}>
-        <div className={styles.connection}>
-          <span>{connection.name}</span>
-          <span
-            className={styles.hint}
-            role={scanned === undefined ? undefined : 'status'}
-          >
-            {status(connection, scanned)}
-          </span>
-        </div>
-        {supported && (
-          <div className={styles.actions}>
-            {needsAccess && (
-              <Button small onClick={() => void reconnectFolder()}>
-                Reopen
-              </Button>
-            )}
+    <div className={styles.row}>
+      <div className={styles.connection}>
+        <span>{connection.name}</span>
+        <span
+          className={styles.hint}
+          role={scanned === undefined ? undefined : 'status'}
+        >
+          {status(connection, scanned)}
+        </span>
+      </div>
+      {supported && (
+        <div className={styles.actions}>
+          {needsAccess && (
+            <Button small onClick={() => void reconnectFolder()}>
+              Reopen
+            </Button>
+          )}
+          {isDrive && (
             <Button
               small
               variant={hasAny ? 'outline' : undefined}
               onClick={connect}
             >
+              {hasAny ? 'Switch account' : 'Connect'}
+            </Button>
+          )}
+          {!isDrive && !hasAny && (
+            <Button small onClick={connect}>
               {connectLabel}
             </Button>
-            {hasAny && (
-              <Button
-                small
-                variant="outline"
-                onClick={() => void disconnect(kind)}
-              >
-                Disconnect
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
-      {folders.map((folder) => (
-        <div key={folder.key} className={`${styles.row} ${styles.subRow}`}>
-          <div className={styles.connection}>
-            <span>{folder.name}</span>
-            {folder.needsAccess && (
-              <span className={styles.hint}>Needs access</span>
-            )}
-          </div>
-          <Button
-            small
-            variant="outline"
-            aria-label={`Remove ${folder.name}`}
-            onClick={() => void removeFolder(folder.key)}
-          >
-            Remove
-          </Button>
+          )}
+          {hasAny && (
+            <Button
+              small
+              variant="outline"
+              onClick={() => void disconnect(kind)}
+            >
+              Disconnect
+            </Button>
+          )}
         </div>
-      ))}
-    </>
+      )}
+    </div>
   )
 }

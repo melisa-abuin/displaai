@@ -6,8 +6,10 @@ import type {
 } from '../../interfaces'
 import { folderChain } from '../../drive/folderTree'
 import { isLocalId } from '../../source/localSource'
+import { useConnections } from '../../source/connectionsContext'
 import { formatNumber } from '../../lib/format'
 import { Button } from '../../ui/Button'
+import { FOLDER_SOURCE_SECTIONS } from './constants'
 import styles from './FolderManager.module.css'
 import { Switch } from '../../ui/Switch'
 
@@ -53,8 +55,37 @@ export function FolderManager({
   const current = chain.at(-1)
   const shown = index?.children.get(current ? current.id : null) ?? []
 
+  const { connections, addFolder, addPhotos } = useConnections()
+  const device = connections.find((connection) => connection.kind === 'local')
+  const deviceAction = device?.supported
+    ? device.canPickFolder
+      ? { label: 'Add folder', onClick: () => void addFolder() }
+      : { label: 'Add photos', onClick: () => void addPhotos() }
+    : undefined
+
+  // The top level is split by where the folders live; deeper levels are one plain list.
+  const groups: {
+    key: string
+    title?: string
+    action?: { label: string; onClick: () => void }
+    folders: DriveFolder[]
+  }[] = current
+    ? [{ key: 'folders', folders: shown }]
+    : FOLDER_SOURCE_SECTIONS.map(({ kind, title }) => ({
+        key: kind,
+        title,
+        action: kind === 'local' ? deviceAction : undefined,
+        folders: shown.filter(
+          (folder) => isLocalId(folder.id) === (kind === 'local'),
+        ),
+      })).filter(({ folders, action }) => folders.length > 0 || action)
+  const showEmpty = index && shown.length === 0 && !(!current && deviceAction)
+
   const trail: { folder: DriveFolder | null; name: string }[] = [
-    { folder: null, name: 'My Drive' },
+    {
+      folder: null,
+      name: chain[0] && isLocalId(chain[0].id) ? 'This device' : 'My Drive',
+    },
     ...chain.map((folder) => ({ folder, name: folder.name })),
   ]
 
@@ -93,7 +124,7 @@ export function FolderManager({
         checked={byFolder.has(folder.id) || !!parent}
         disabled={!!parent}
         onChange={(e) =>
-          onSetFolder(folder.id, e.target.checked ? false : null)
+          onSetFolder(folder.id, e.target.checked ? true : null)
         }
       />
     )
@@ -167,115 +198,132 @@ export function FolderManager({
           Could not load folders.
         </p>
       )}
-      {index && shown.length === 0 && (
+      {showEmpty && (
         <p className={styles.status}>No folders with photos here.</p>
       )}
-      {shown.length > 0 && (
-        <div className={styles.listHeader} aria-hidden="true">
-          <span>Folder name</span>
-          <span>Source</span>
-          <span>Import folder</span>
-          <span>Include subfolders</span>
-          <span>Actions</span>
-          <span className={styles.countHeader}>Pictures found</span>
-        </div>
-      )}
-      {shown.length > 0 && (
-        <ul className={styles.list}>
-          {shown.map((folder) => {
-            const parent = coveredBy(folder.id)
-            const subfolders = index?.children.get(folder.id) ?? []
-            const count =
-              subfolders.length > 0 ? folder.totalCount : folder.photoCount
-            return (
-              <li key={folder.id} className={styles.row}>
-                <div className={styles.nameCell}>
-                  {subfolders.length > 0 ? (
+      {groups.map(({ key, title, action, folders }) => (
+        <section key={key} className={styles.section}>
+          {title && (
+            <div className={styles.sectionHeader}>
+              <h3 className={styles.sectionTitle}>{title}</h3>
+              {action && (
+                <Button small variant="outline" onClick={action.onClick}>
+                  {action.label}
+                </Button>
+              )}
+            </div>
+          )}
+          {title && folders.length === 0 && (
+            <p className={styles.status}>No folders added yet.</p>
+          )}
+          {folders.length > 0 && (
+            <div className={styles.listHeader} aria-hidden="true">
+              <span>Folder name</span>
+              <span>Source</span>
+              <span>Import folder</span>
+              <span>Include subfolders</span>
+              <span>Actions</span>
+              <span className={styles.countHeader}>Pictures found</span>
+            </div>
+          )}
+          {folders.length > 0 && (
+            <ul className={styles.list}>
+              {folders.map((folder) => {
+                const parent = coveredBy(folder.id)
+                const subfolders = index?.children.get(folder.id) ?? []
+                const count =
+                  subfolders.length > 0 ? folder.totalCount : folder.photoCount
+                return (
+                  <li key={folder.id} className={styles.row}>
+                    <div className={styles.nameCell}>
+                      {subfolders.length > 0 ? (
+                        <button
+                          type="button"
+                          className={styles.open}
+                          title={folder.path}
+                          onClick={() => open(folder)}
+                        >
+                          <span className={styles.name}>{folder.name}</span>
+                          <span aria-hidden="true" className={styles.chevron}>
+                            &rsaquo;
+                          </span>
+                        </button>
+                      ) : (
+                        <span className={styles.open} title={folder.path}>
+                          <span className={styles.name}>{folder.name}</span>
+                        </span>
+                      )}
+                      {parent && (
+                        <span className={styles.via}>via {parent.name}</span>
+                      )}
+                      <span className={styles.meta}>
+                        {sourceOf(folder)} &middot; {formatNumber(count)} photos
+                        {parent && <> &middot; via {parent.name}</>}
+                      </span>
+                    </div>
+                    <span className={`${styles.source} ${styles.wideOnly}`}>
+                      {sourceOf(folder)}
+                    </span>
+                    {importSwitch(folder)}
+                    {subfolders.length > 0 ? (
+                      subfoldersSwitch(folder, styles.wideOnly)
+                    ) : (
+                      <span className={styles.wideOnly} />
+                    )}
+                    <Button
+                      small
+                      variant="outline"
+                      className={styles.wideOnly}
+                      aria-label={`Peek inside ${folder.name}`}
+                      disabled={folder.totalCount === 0}
+                      onClick={() => onPeek(folder.id)}
+                    >
+                      <svg
+                        className={styles.peekIcon}
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="M20 20l-4-4" />
+                      </svg>
+                      Peek
+                    </Button>
+                    <span className={`${styles.count} ${styles.wideOnly}`}>
+                      {formatNumber(count)}
+                    </span>
                     <button
                       type="button"
-                      className={styles.open}
-                      title={folder.path}
-                      onClick={() => open(folder)}
+                      className={styles.more}
+                      aria-label={`Options for ${folder.name}`}
+                      aria-haspopup="dialog"
+                      onClick={() => setOptionsId(folder.id)}
                     >
-                      <span className={styles.name}>{folder.name}</span>
-                      <span aria-hidden="true" className={styles.chevron}>
-                        &rsaquo;
-                      </span>
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="5" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="12" cy="19" r="2" />
+                      </svg>
                     </button>
-                  ) : (
-                    <span className={styles.open} title={folder.path}>
-                      <span className={styles.name}>{folder.name}</span>
-                    </span>
-                  )}
-                  {parent && (
-                    <span className={styles.via}>via {parent.name}</span>
-                  )}
-                  <span className={styles.meta}>
-                    {sourceOf(folder)} &middot; {formatNumber(count)} photos
-                    {parent && <> &middot; via {parent.name}</>}
-                  </span>
-                </div>
-                <span className={`${styles.source} ${styles.wideOnly}`}>
-                  {sourceOf(folder)}
-                </span>
-                {importSwitch(folder)}
-                {subfolders.length > 0 ? (
-                  subfoldersSwitch(folder, styles.wideOnly)
-                ) : (
-                  <span className={styles.wideOnly} />
-                )}
-                <Button
-                  small
-                  variant="outline"
-                  className={styles.wideOnly}
-                  aria-label={`Peek inside ${folder.name}`}
-                  disabled={folder.totalCount === 0}
-                  onClick={() => onPeek(folder.id)}
-                >
-                  <svg
-                    className={styles.peekIcon}
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="M20 20l-4-4" />
-                  </svg>
-                  Peek
-                </Button>
-                <span className={`${styles.count} ${styles.wideOnly}`}>
-                  {formatNumber(count)}
-                </span>
-                <button
-                  type="button"
-                  className={styles.more}
-                  aria-label={`Options for ${folder.name}`}
-                  aria-haspopup="dialog"
-                  onClick={() => setOptionsId(folder.id)}
-                >
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="5" r="2" />
-                    <circle cx="12" cy="12" r="2" />
-                    <circle cx="12" cy="19" r="2" />
-                  </svg>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </section>
+      ))}
 
       <div className={styles.toolbar}>
         <Button
