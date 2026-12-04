@@ -20,6 +20,7 @@ import styles from './Lightbox.module.css'
 import { RegionBoxes } from './RegionBoxes'
 import { Switch } from '../../ui/Switch'
 import { TagEditor } from '../tags/TagEditor'
+import { usePrefetchNearby } from './usePrefetchNearby'
 import { ICON_PROPS } from '../../ui/constants'
 
 /** Where an element sits inside its parent, including any transform, kept current on resize. */
@@ -54,6 +55,7 @@ type MobilePanel = 'info' | 'tags'
 
 export function Lightbox({
   photo: indexedPhoto,
+  nearby = [],
   folders,
   hasPrevious,
   hasNext,
@@ -62,6 +64,8 @@ export function Lightbox({
   onClose,
 }: {
   photo: DrivePhoto
+  /** Photos likely to be opened next, loaded in the background. */
+  nearby?: readonly DrivePhoto[]
   folders?: ReadonlyMap<string, DriveFolder>
   hasPrevious: boolean
   hasNext: boolean
@@ -70,6 +74,7 @@ export function Lightbox({
   onClose: () => void
 }) {
   const source = useMediaSource()
+  usePrefetchNearby(nearby)
   const [photo] = useFreshThumbnails([indexedPhoto])
   const isVideo = mediaKindOf(photo) === 'videos'
   // size 0 asks Drive for the full-resolution rendering

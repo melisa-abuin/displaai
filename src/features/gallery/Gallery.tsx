@@ -20,6 +20,7 @@ import { Dropdown } from '../../ui/Dropdown'
 import { Switch } from '../../ui/Switch'
 import styles from './Gallery.module.css'
 import { Lightbox } from '../lightbox/Lightbox'
+import { LIGHTBOX_PREFETCH_RADIUS } from '../lightbox/constants'
 import { TagEditor } from '../tags/TagEditor'
 import { Timeline } from './Timeline'
 import {
@@ -423,6 +424,14 @@ export function Gallery({
   const selectedIndex = neighbours ? neighbours.indexOf(selectedPhoto) : -1
   const previousPhoto = neighbours?.[selectedIndex - 1]
   const nextPhoto = neighbours?.[selectedIndex + 1]
+  // The closest photos first, so the likeliest next ones load first.
+  const nearby: DrivePhoto[] = []
+  for (let d = 1; d <= LIGHTBOX_PREFETCH_RADIUS; d++)
+    for (const photo of [
+      neighbours?.[selectedIndex + d],
+      neighbours?.[selectedIndex - d],
+    ])
+      if (photo && selectedIndex >= 0) nearby.push(photo)
   if (sections.length === 0)
     return (
       <p className={styles.status}>
@@ -561,6 +570,7 @@ export function Gallery({
         <Lightbox
           key={selectedPhoto.id}
           photo={selectedPhoto}
+          nearby={nearby}
           folders={folders}
           hasPrevious={Boolean(previousPhoto)}
           hasNext={Boolean(nextPhoto)}
