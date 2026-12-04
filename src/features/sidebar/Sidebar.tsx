@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type {
   SidebarAlbum,
   SidebarView,
@@ -77,6 +77,11 @@ export function Sidebar({
   const goHome = useCallback(() => pickFolder(null), [pickFolder])
   const toggleTags = useCallback(() => setTagsOpen((open) => !open), [])
 
+  const tagFilters = useMemo(
+    () => <TagFilters tags={tags} isOpen={tagsOpen} onToggle={toggleTags} />,
+    [tags, tagsOpen, toggleTags],
+  )
+
   const content = (
     <>
       <FolderList
@@ -90,8 +95,9 @@ export function Sidebar({
         onToggle={toggleFolder}
         onSelectFolder={pickFolder}
         onSelectView={pickView}
-      />
-      <TagFilters tags={tags} isOpen={tagsOpen} onToggle={toggleTags} />
+      >
+        {tagFilters}
+      </FolderList>
     </>
   )
 

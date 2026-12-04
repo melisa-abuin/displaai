@@ -200,6 +200,13 @@
   font-size: 0.9rem;
 }
 
+.timelineToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
 .monthTitle {
   margin: 0;
   padding: 24px 0 10px;

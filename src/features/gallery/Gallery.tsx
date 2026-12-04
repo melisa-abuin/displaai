@@ -17,6 +17,7 @@ import { useGallerySort } from '../settings/hooks/useGallerySort'
 import { useTimeline } from '../settings/hooks/useTimeline'
 import { Button } from '../../ui/Button'
 import { Dropdown } from '../../ui/Dropdown'
+import { Switch } from '../../ui/Switch'
 import styles from './Gallery.module.css'
 import { Lightbox } from '../lightbox/Lightbox'
 import { TagEditor } from '../tags/TagEditor'
@@ -252,7 +253,7 @@ export function Gallery({
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
   const [containerRef, columns] = useColumns()
   const [sort, setSort] = useGallerySort()
-  const [showTimeline] = useTimeline()
+  const [showTimeline, setShowTimeline] = useTimeline()
   const listRef = useRef<HTMLDivElement | null>(null)
   const virtuoso = useRef<VirtuosoHandle>(null)
   // The list's width (minus the timeline gutter) decides the column count.
@@ -285,14 +286,18 @@ export function Gallery({
   }, [data.pages, showHeaders])
 
   // Rows rather than single tiles: a grid can't mix full-width section headers with tiles.
-  const { items, months } = useMemo(() => {
+  const { items, months, monthCount } = useMemo(() => {
     const result: ListItem[] = []
     const monthMarks: TimelineMonth[] = []
+    // Counted even while the timeline is off, so its switch stays available.
+    const allMonthKeys = new Set<number>()
     for (const section of sections) {
       const { folderId } = section
       if (!folderId) {
         // One mixed list: ordered by date, with a heading for every month.
         const dated = sortByDate(section.photos, (entry) => entry.photo, sort)
+        const keys = dated.map(({ time }) => monthOf(time))
+        for (const { key } of keys) allMonthKeys.add(key)
         if (!showTimeline) {
           // Without the timeline the photos flow as one continuous grid.
           for (let i = 0; i < dated.length; i += columns) {
@@ -301,7 +306,6 @@ export function Gallery({
           }
           continue
         }
-        const keys = dated.map(({ time }) => monthOf(time))
         let start = 0
         while (start < dated.length) {
           const month = keys[start]
@@ -343,7 +347,7 @@ export function Gallery({
         result.push({ kind: 'row', key: entries[0].key, entries })
       }
     }
-    return { items: result, months: monthMarks }
+    return { items: result, months: monthMarks, monthCount: allMonthKeys.size }
   }, [sections, collapsed, columns, sort, showTimeline])
   // Photos in display order; with folder sections, a photo's neighbours are only those of its own folder.
   const neighbourLists = useMemo(() => {
@@ -513,6 +517,16 @@ export function Gallery({
             >
               Select
             </Button>
+            {monthCount > 1 && (
+              <span className={styles.timelineToggle}>
+                <span aria-hidden="true">Timeline</span>
+                <Switch
+                  aria-label="Show timeline"
+                  checked={showTimeline}
+                  onChange={(e) => setShowTimeline(e.target.checked)}
+                />
+              </span>
+            )}
           </>
         )}
       </div>

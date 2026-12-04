@@ -310,10 +310,6 @@ button.toggle:hover {
   border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
 }
 
-.filters {
-  max-height: 35%;
-}
-
 .section {
   gap: 2px;
 }

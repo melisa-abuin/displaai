@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { memo, useState, type ReactNode } from 'react'
 import { useLibraryStatus } from '../../../drive/hooks'
 import type { SidebarAlbum, SidebarView } from '../../../interfaces'
 import { isLocalId } from '../../../source/localSource'
@@ -21,6 +21,8 @@ interface FolderListProps {
   onToggle: (id: string) => void
   onSelectFolder: (id: string | null) => void
   onSelectView: (id: string) => void
+  /** Shown under the last section, scrolling with the list. */
+  children?: ReactNode
 }
 
 /** "All folders", the connected folders and the saved views. */
@@ -35,6 +37,7 @@ export const FolderList = memo(function FolderList({
   onToggle,
   onSelectFolder,
   onSelectView,
+  children,
 }: FolderListProps) {
   const { isLoading, error } = useLibraryStatus()
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
@@ -106,6 +109,7 @@ export const FolderList = memo(function FolderList({
           ))}
         </FolderSection>
       )}
+      {children}
     </nav>
   )
 })
