@@ -87,9 +87,8 @@
 
 .noThumb {
   display: block;
-  padding: 8px;
-  font-size: 0.75rem;
-  word-break: break-all;
+  width: 100%;
+  height: 100%;
 }
 
 .status {

@@ -1,4 +1,4 @@
-﻿import { isHeic, tagKey } from '../drive/api'
+﻿import { tagKey } from '../drive/api'
 import type {
   ChangeSet,
   IndexedFolder,
@@ -7,7 +7,7 @@ import type {
   MediaSource,
   ScanProgress,
 } from '../interfaces'
-import { createHeicConverter } from './heicConverter'
+import { createThumbnailMaker, needsThumbnail } from './localThumbnails'
 import {
   LOCAL_ID_PATTERN,
   LOCAL_MIME_BY_EXTENSION,
@@ -74,7 +74,7 @@ export function createLocalSource(
   onThumbnailReady: (photoId: string) => void = () => {},
 ): MediaSource {
   const handles = new Map(roots.map((root) => [root.key, root.handle]))
-  const heic = createHeicConverter(onThumbnailReady)
+  const thumbnails = createThumbnailMaker(onThumbnailReady)
   // Ids are paths; a renamed photo keeps its id until the next scan.
   const renamed = new Map<string, string>()
   const urls = new Map<string, { url: string; stamp: string }>()
@@ -135,9 +135,8 @@ export function createLocalSource(
   }
 
   function urlFor(id: string, file: File) {
-    // Browsers can't show HEIC, so these get a JPEG copy once it is made.
-    if (isHeic({ mimeType: file.type, name: file.name }))
-      return heic.linkFor(id, file)
+    // Browsers can't show these as pictures, so they get one made once it is needed.
+    if (needsThumbnail(file)) return thumbnails.linkFor(id, file)
     const stamp = `${file.lastModified}:${file.size}`
     const known = urls.get(id)
     if (known?.stamp === stamp) return known.url
@@ -216,8 +215,8 @@ export function createLocalSource(
             name: handle.name,
             mimeType: mimeOf(handle.name)!,
             parents: [id],
-            // HEIC gets its JPEG copy when it is first shown, not for the whole library at once.
-            thumbnailLink: isHeic({ mimeType: file.type, name: handle.name })
+            // Made when first shown, not for the whole library at once.
+            thumbnailLink: needsThumbnail(file)
               ? undefined
               : urlFor(photoId, file),
             // Object URLs die with the page, so a persisted one must always be refreshed.

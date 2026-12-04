@@ -178,7 +178,7 @@ function PhotoRow({
                 onError={() => refetchThumbnail(photo.id)}
               />
             ) : (
-              <span className={styles.noThumb}>{photo.name}</span>
+              <span className={styles.noThumb} />
             )}
             {mediaKindOf(photo) === 'videos' && (
               <span

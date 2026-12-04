@@ -54,3 +54,13 @@ export const PHOTO_PICKER_ACCEPT = 'image/*,video/*'
 
 /** Quality (0 to 1) of the JPEG copies made of HEIC photos for display. */
 export const HEIC_JPEG_QUALITY = 0.9
+
+/** Local videos get a picture from a frame this many seconds in (or halfway, if shorter). */
+export const VIDEO_THUMBNAIL_SEEK_SECONDS = 1
+
+export const VIDEO_THUMBNAIL_MAX_SIDE = 640
+
+export const VIDEO_THUMBNAIL_QUALITY = 0.8
+
+/** A video that takes longer than this to load gets no picture, so it can't hold up the others. */
+export const VIDEO_THUMBNAIL_TIMEOUT_MS = 15_000
