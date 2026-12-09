@@ -12,7 +12,7 @@ import type { DriveFolder, PhotoLocation } from '../../../interfaces'
 import { PhotoCarousel } from './PhotoCarousel'
 import { PhotoCard } from './PhotoCard'
 import styles from '../PhotoMap.module.css'
-import { MAX_ZOOM } from '../constants'
+import { DOT_RADIUS, MAX_ZOOM } from '../constants'
 
 interface PointProps {
   photo: PhotoLocation
@@ -95,10 +95,10 @@ function PhotoDot({
   return (
     <CircleMarker
       center={position}
-      radius={5}
+      radius={DOT_RADIUS}
       pathOptions={{
         color: '#ffffff',
-        weight: 1,
+        weight: 2,
         fillColor: '#aa85f8',
         fillOpacity: 0.9,
       }}
@@ -111,7 +111,7 @@ function PhotoDot({
         className="photo-popup"
         minWidth={240}
         maxWidth={240}
-        offset={[0, -8]}
+        offset={[0, -DOT_RADIUS]}
       >
         <PhotoCard photo={photo} folders={folders} />
       </Popup>

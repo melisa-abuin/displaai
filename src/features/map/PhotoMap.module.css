@@ -25,10 +25,18 @@
   padding: 0;
   border: 0;
   border-radius: 4px;
-  background: var(--secondary-violet);
-  box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.5);
-  color: #ffffff;
+  background: #ffffff;
+  box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.25);
+  color: var(--secondary-violet);
   cursor: pointer;
+}
+
+@media (prefers-color-scheme: dark) {
+  .groupToggle {
+    background: var(--secondary-violet);
+    box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.5);
+    color: #ffffff;
+  }
 }
 
 :global(.leaflet-touch) .groupToggle {
@@ -38,7 +46,13 @@
 }
 
 .groupToggle:hover {
-  background: #2c2638;
+  background: #ece8f7;
+}
+
+@media (prefers-color-scheme: dark) {
+  .groupToggle:hover {
+    background: #2c2638;
+  }
 }
 
 .groupToggle[aria-pressed='true'] {
@@ -145,11 +159,16 @@
 
 .counter {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  padding: 2px 8px;
-  border-radius: 10px;
+  /* Vertically centered on the 24px popup close button. */
+  top: 4px;
+  left: 8px;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  line-height: 1;
+  border-radius: 9px;
   background: rgba(0, 0, 0, 0.6);
   color: #ffffff;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
 }
