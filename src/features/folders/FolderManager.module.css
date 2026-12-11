@@ -1,7 +1,7 @@
 .manager {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-12);
   max-width: 800px;
 }
 
@@ -13,11 +13,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 .summary {
-  font-size: 0.875rem;
+  font-size: var(--font-size-md);
   opacity: 0.7;
 }
 
@@ -26,20 +26,20 @@
 }
 
 .breadcrumbs {
-  font-size: 0.9rem;
+  font-size: var(--font-size-lg);
 }
 
 .crumb {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--primary);
+  color: var(--color-primary);
   font: inherit;
   cursor: pointer;
 }
 
 .chevron {
-  color: var(--primary);
+  color: var(--color-primary);
 }
 
 .list {
@@ -51,21 +51,21 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-4);
 }
 
 .sectionHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
-  padding: 0 8px;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+  padding: 0 var(--space-8);
 }
 
 .sectionTitle {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--font-size-base);
 }
 
 .listHeader,
@@ -73,14 +73,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 8rem 7rem 9.5rem 6rem 7.5rem;
   align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
+  gap: var(--space-12);
+  padding: var(--space-4) var(--space-8);
 }
 
 .listHeader {
-  color: var(--secondary);
-  font-size: 0.85rem;
-  font-weight: 600;
+  color: var(--color-secondary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
 }
 
 .countHeader {
@@ -88,23 +88,23 @@
 }
 
 .peekIcon {
-  margin-right: 6px;
+  margin-right: var(--space-6);
   vertical-align: -2px;
 }
 
 .row {
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 
 .nameCell {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
   min-width: 0;
 }
 
 .row:hover {
-  background: color-mix(in srgb, currentColor 6%, transparent);
+  background: var(--color-hover);
 }
 
 .open {
@@ -112,9 +112,9 @@
   flex: 1;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: var(--space-8);
   min-width: 0;
-  padding: 6px 4px;
+  padding: var(--space-6) var(--space-4);
   border: 0;
   background: none;
   color: inherit;
@@ -134,12 +134,12 @@ button.open {
 
 .via {
   flex-shrink: 0;
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   opacity: 0.6;
 }
 
 .source {
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   opacity: 0.7;
 }
 
@@ -148,7 +148,7 @@ button.open {
 }
 
 .status {
-  margin: 8px 0;
+  margin: var(--space-8) 0;
   opacity: 0.7;
 }
 
@@ -160,7 +160,7 @@ button.open {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
 }
 
 .loader p {
@@ -182,9 +182,9 @@ button.open {
 
   .row {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 8px;
-    padding: 6px 4px;
-    border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+    gap: var(--space-8);
+    padding: var(--space-6) var(--space-4);
+    border-bottom: 1px solid var(--color-border-subtle);
     border-radius: 0;
   }
 
@@ -202,14 +202,14 @@ button.open {
   }
 
   .open {
-    padding: 4px 32px 0 0;
+    padding: var(--space-4) var(--space-32) 0 0;
   }
 
   .chevron {
     position: absolute;
     top: 50%;
-    right: 12px;
-    font-size: 1.75rem;
+    right: var(--space-12);
+    font-size: var(--font-size-4xl);
     line-height: 1;
     transform: translateY(-55%);
   }
@@ -217,8 +217,8 @@ button.open {
   .meta {
     display: block;
     overflow: hidden;
-    padding-bottom: 4px;
-    font-size: 0.8rem;
+    padding-bottom: var(--space-4);
+    font-size: var(--font-size-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
     opacity: 0.6;
@@ -228,26 +228,26 @@ button.open {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: var(--size-36);
+    height: var(--size-36);
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--radius-round);
     background: none;
     color: inherit;
     cursor: pointer;
   }
 
   .more:hover {
-    background: color-mix(in srgb, currentColor 10%, transparent);
+    background: var(--color-hover);
   }
 
   .sheetBackdrop {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 9;
-    background: rgb(0 0 0 / 0.5);
+    z-index: var(--z-drawer);
+    background: var(--color-scrim);
   }
 
   .sheet {
@@ -256,39 +256,40 @@ button.open {
     right: 0;
     bottom: 0;
     left: 0;
-    z-index: 9;
+    z-index: var(--z-drawer);
     flex-direction: column;
-    gap: 12px;
-    padding: 24px 16px calc(16px + env(safe-area-inset-bottom));
-    border-radius: 16px 16px 0 0;
-    background: Canvas;
-    box-shadow: 0 -4px 24px rgb(0 0 0 / 0.3);
-    animation: slideUp 0.2s ease-out;
+    gap: var(--space-12);
+    padding: var(--space-24) var(--space-16)
+      calc(var(--space-16) + env(safe-area-inset-bottom));
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    background: var(--color-bg);
+    box-shadow: var(--shadow-sheet);
+    animation: slideUp var(--duration-slow) ease-out;
   }
 }
 
 .handle {
   position: absolute;
-  top: 8px;
+  top: var(--space-8);
   left: 50%;
-  width: 36px;
+  width: var(--size-36);
   height: 4px;
-  border-radius: 2px;
-  background: color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: var(--radius-xs);
+  background: var(--color-handle);
   transform: translateX(-50%);
 }
 
 .sheetTitle {
   margin: 0;
   overflow: hidden;
-  font-size: 1.1rem;
+  font-size: var(--font-size-xl);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .sheetMeta {
-  margin: -8px 0 4px;
-  font-size: 0.85rem;
+  margin: -8px 0 var(--space-4);
+  font-size: var(--font-size-md);
   opacity: 0.6;
 }
 
@@ -296,19 +297,19 @@ button.open {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
+  gap: var(--space-12);
+  padding: var(--space-4) 0;
 }
 
 .optionNote {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   opacity: 0.6;
 }
 
 .sheetPeek {
   width: 100%;
-  margin-top: 4px;
+  margin-top: var(--space-4);
 }
 
 @keyframes slideUp {

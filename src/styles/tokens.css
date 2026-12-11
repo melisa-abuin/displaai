@@ -1,0 +1,222 @@
+/*
+ * Design tokens: the single source of truth for colors, sizes and spacing.
+ * Component styles must use these variables instead of hardcoded values.
+ *
+ * Themes: colors that change between themes are written once as
+ * light-dark(<light>, <dark>). The theme follows the system preference and can
+ * be forced with <html data-theme="light"> or <html data-theme="dark">.
+ *
+ * Media queries can't read variables, so these breakpoints are repeated in CSS:
+ *   max-width: 640px  mobile navigation (bottom bar instead of sidebar)
+ *   max-width: 720px  panels become bottom sheets
+ */
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root {
+  /* ---------- Colors: palette (theme independent) ---------- */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink: #0d0d12;
+  --color-violet-deep: #2a1f4d;
+  --color-primary: #aa85f8;
+  --color-primary-contrast: var(--color-black);
+  --color-primary-hover: color-mix(
+    in srgb,
+    var(--color-primary),
+    var(--color-black) 12%
+  );
+  --color-accent: #4268ff;
+  --color-selected: #4285f4;
+  --color-danger: #d93025;
+  --color-danger-strong: #d64545;
+  --color-danger-soft: #ff8f8f;
+  --color-success: #3ddc84;
+  --color-success-soft: #8fe3a0;
+  --color-warning: #ffb300;
+  --color-peach: #f6a655;
+  --color-gray: #8a8a94;
+  --color-gray-strong: #6b6b75;
+
+  /* Translucent white and black, named by opacity percentage. */
+  --color-white-5: rgb(255 255 255 / 0.05);
+  --color-white-8: rgb(255 255 255 / 0.08);
+  --color-white-10: rgb(255 255 255 / 0.1);
+  --color-white-12: rgb(255 255 255 / 0.12);
+  --color-white-15: rgb(255 255 255 / 0.15);
+  --color-white-25: rgb(255 255 255 / 0.25);
+  --color-white-30: rgb(255 255 255 / 0.3);
+  --color-white-40: rgb(255 255 255 / 0.4);
+  --color-white-50: rgb(255 255 255 / 0.5);
+  --color-black-20: rgb(0 0 0 / 0.2);
+  --color-black-25: rgb(0 0 0 / 0.25);
+  --color-black-30: rgb(0 0 0 / 0.3);
+  --color-black-40: rgb(0 0 0 / 0.4);
+  --color-black-50: rgb(0 0 0 / 0.5);
+  --color-black-55: rgb(0 0 0 / 0.55);
+  --color-black-60: rgb(0 0 0 / 0.6);
+  --color-black-70: rgb(0 0 0 / 0.7);
+  --color-black-80: rgb(0 0 0 / 0.8);
+  --color-black-90: rgb(0 0 0 / 0.9);
+
+  /* ---------- Colors: semantic, themed (light, dark) ---------- */
+  --color-bg: light-dark(#ffffff, #121212);
+  --color-text: light-dark(#000000, #ffffff);
+  --color-surface: light-dark(#ffffff, #1b1b22);
+  --color-surface-tint: light-dark(#ece8f7, #2c2638);
+  --color-surface-muted: light-dark(#f3f1ee, #2c2638);
+  --color-control-bg: light-dark(#ffffff, #2a1f4d);
+  --color-control-text: light-dark(#2a1f4d, #ffffff);
+  --color-map-bg: light-dark(#f3f1ee, #0d0d12);
+  --color-secondary: light-dark(#314ec2, #4268ff);
+  --color-shadow: light-dark(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.5));
+
+  /* Derived from the current text color, so they work on any surface. */
+  --color-border: color-mix(in srgb, currentColor 15%, transparent);
+  --color-border-strong: color-mix(in srgb, currentColor 20%, transparent);
+  --color-border-subtle: color-mix(in srgb, currentColor 12%, transparent);
+  --color-hover: color-mix(in srgb, currentColor 8%, transparent);
+  --color-hover-strong: color-mix(in srgb, currentColor 12%, transparent);
+  --color-handle: color-mix(in srgb, currentColor 30%, transparent);
+
+  --color-primary-soft: color-mix(
+    in srgb,
+    var(--color-primary) 15%,
+    transparent
+  );
+  --color-primary-muted: color-mix(
+    in srgb,
+    var(--color-primary) 25%,
+    transparent
+  );
+  --color-primary-ring: color-mix(
+    in srgb,
+    var(--color-primary) 35%,
+    transparent
+  );
+  --color-selected-bg: color-mix(
+    in srgb,
+    var(--color-selected) 25%,
+    transparent
+  );
+  --color-danger-bg: color-mix(in srgb, var(--color-danger) 25%, transparent);
+  --color-danger-bg-soft: color-mix(
+    in srgb,
+    var(--color-danger) 20%,
+    transparent
+  );
+
+  /* ---------- Colors: media (always dark, for photos and viewers) ---------- */
+  --color-media-bg: var(--color-ink);
+  --color-media-surface: #15151c;
+  --color-media-surface-raised: #1b1b22;
+  --color-media-surface-popover: #24242c;
+  --color-media-checker-a: #16161d;
+  --color-media-checker-b: #1b1b24;
+  --color-media-text: var(--color-white);
+  --color-scrim: var(--color-black-50);
+  --color-scrim-strong: var(--color-black-90);
+
+  /* ---------- Spacing (px value in the name) ---------- */
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+
+  /* ---------- Sizes: icons, controls and avatars (px value in the name) ---------- */
+  --size-16: 16px;
+  --size-20: 20px;
+  --size-24: 24px;
+  --size-28: 28px;
+  --size-32: 32px;
+  --size-36: 36px;
+  --size-40: 40px;
+  --size-44: 44px;
+  --size-48: 48px;
+  --size-56: 56px;
+
+  /* ---------- Sizes: layout ---------- */
+  --layout-sidebar-width: 260px;
+  --layout-panel-width: 340px;
+  --layout-timeline-width: 44px;
+  --layout-timeline-width-touch: 36px;
+  /* Space taken by the mobile bottom bar; 0 when the sidebar is shown. */
+  --bottom-bar-height: 0px;
+
+  /* ---------- Typography ---------- */
+  --font-family: 'Inter Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-family-brand: 'Pacifico', cursive;
+  --font-size-2xs: 0.7rem;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8rem;
+  --font-size-md: 0.875rem;
+  --font-size-lg: 0.9rem;
+  --font-size-base: 1rem;
+  --font-size-xl: 1.1rem;
+  --font-size-2xl: 1.25rem;
+  --font-size-3xl: 1.5rem;
+  --font-size-4xl: 1.75rem;
+  --font-size-5xl: 2rem;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-base: 1.5;
+
+  /* ---------- Radii ---------- */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+
+  /* ---------- Elevation ---------- */
+  --shadow-card: 2px 4px 4px var(--color-shadow);
+  --shadow-sheet: 0 -4px 24px var(--color-black-30);
+  --shadow-popover: 0 6px 20px var(--color-black-50);
+  --shadow-dialog: 0 8px 40px var(--color-black-60);
+
+  --z-raised: 1;
+  --z-above: 2;
+  --z-timeline: 4;
+  --z-panel: 5;
+  --z-bottom-bar: 8;
+  --z-drawer: 9;
+  --z-lightbox: 10;
+  --z-editor: 20;
+  --z-map: 1000;
+
+  /* ---------- Motion ---------- */
+  --duration-fast: 0.1s;
+  --duration-base: 0.15s;
+  --duration-slow: 0.2s;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --bottom-bar-height: calc(60px + env(safe-area-inset-bottom));
+  }
+}

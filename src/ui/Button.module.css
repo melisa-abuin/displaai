@@ -1,33 +1,33 @@
 .button {
-  padding: 10px 24px;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  background: var(--primary);
-  color: #000;
+  padding: var(--space-10) var(--space-24);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
   font: inherit;
   cursor: pointer;
 }
 
 .button:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary), #000 12%);
+  background: var(--color-primary-hover);
 }
 
 .outline {
   background: transparent;
-  color: var(--primary);
+  color: var(--color-primary);
 }
 
 .button.outline:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  background: var(--color-primary-soft);
 }
 
 .button.rounded {
-  border-radius: 30px;
+  border-radius: var(--radius-pill);
 }
 
 .button.small {
-  padding: 6px 14px;
-  font-size: 0.875rem;
+  padding: var(--space-6) var(--space-14);
+  font-size: var(--font-size-md);
 }
 
 .button:disabled {

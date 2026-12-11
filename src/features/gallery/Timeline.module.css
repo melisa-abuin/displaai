@@ -2,10 +2,10 @@
   position: fixed;
   top: 72px;
   right: 0;
-  bottom: calc(16px + var(--bottom-bar-height));
-  z-index: 4;
-  width: 44px;
-  padding: 0 4px 0 0;
+  bottom: calc(var(--space-16) + var(--bottom-bar-height));
+  z-index: var(--z-timeline);
+  width: var(--layout-timeline-width);
+  padding: 0 var(--space-4) 0 0;
   outline: none;
   cursor: pointer;
   touch-action: none;
@@ -24,10 +24,10 @@
   right: 11px;
   bottom: 0;
   width: 2px;
-  border-radius: 1px;
-  background: color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: var(--radius-xs);
+  background: var(--color-border-subtle);
   opacity: 0;
-  transition: opacity 0.2s;
+  transition: opacity var(--duration-slow);
 }
 
 .timeline:hover .rail::before,
@@ -39,8 +39,8 @@
   position: absolute;
   right: 20px;
   transform: translateY(-50%);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
   opacity: 0.55;
   pointer-events: none;
@@ -51,7 +51,7 @@
   right: 10px;
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: currentColor;
   opacity: 0.3;
   transform: translateY(-50%);
@@ -63,24 +63,24 @@
   right: 7px;
   width: 10px;
   height: 10px;
-  border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+  border-radius: var(--radius-round);
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-muted);
   transform: translateY(-50%);
   pointer-events: none;
 }
 
 .timeline:focus-visible .handle {
-  box-shadow: 0 0 0 3px var(--primary);
+  box-shadow: 0 0 0 3px var(--color-primary);
 }
 
 .bubble {
   position: absolute;
   right: 28px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
   line-height: 1.2;
-  text-decoration: underline var(--secondary);
+  text-decoration: underline var(--color-secondary);
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
   white-space: nowrap;
@@ -88,8 +88,8 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 0.15s,
-    transform 0.15s;
+    opacity var(--duration-base),
+    transform var(--duration-base);
 }
 
 .active .bubble {
@@ -99,7 +99,7 @@
 
 .year,
 .dot {
-  transition: opacity 0.2s;
+  transition: opacity var(--duration-slow);
 }
 
 .active .year {
@@ -112,6 +112,6 @@
 
 @media (hover: none) {
   .timeline {
-    width: 36px;
+    width: var(--layout-timeline-width-touch);
   }
 }

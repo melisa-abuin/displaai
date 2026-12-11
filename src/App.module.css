@@ -7,27 +7,27 @@
 .content {
   flex: 1;
   min-width: 0;
-  padding: 16px;
+  padding: var(--space-16);
 }
 
 .heading {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--font-size-3xl);
 }
 
 .headingRow {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
 }
 
 .headingPrimary {
-  color: var(--primary);
+  color: var(--color-primary);
 }
 
 .back {
-  margin-bottom: 12px;
+  margin-bottom: var(--space-12);
 }
 
 .loader {
@@ -38,27 +38,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: var(--space-20);
 }
 
 .loader p {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
 }
 
 .progress {
   width: 160px;
   height: 4px;
   overflow: hidden;
-  border-radius: 2px;
-  background: #8a8a94;
+  border-radius: var(--radius-xs);
+  background: var(--color-gray);
 }
 
 .progressBar {
   width: 40%;
   height: 100%;
-  border-radius: 2px;
-  background: var(--secondary);
+  border-radius: var(--radius-xs);
+  background: var(--color-secondary);
   animation: progressSlide 1.2s ease-in-out infinite;
 }
 
@@ -80,14 +80,14 @@
 
 .backArrow {
   display: flex;
-  padding: 4px;
+  padding: var(--space-4);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: none;
-  color: var(--primary);
+  color: var(--color-primary);
   cursor: pointer;
 }
 
 .backArrow:hover {
-  background: color-mix(in srgb, var(--primary) 15%, transparent);
+  background: var(--color-primary-soft);
 }

@@ -1,13 +1,13 @@
 ﻿.manager {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-12);
   max-width: 720px;
 }
 
 .hint {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: var(--font-size-md);
   opacity: 0.7;
 }
 
@@ -20,47 +20,47 @@
 .row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  gap: var(--space-8);
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .link {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--primary);
+  color: var(--color-primary);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 
 .summary {
   flex: 1;
   min-width: 0;
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   opacity: 0.7;
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-16);
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-4);
 }
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-8);
   margin: 0;
-  border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 }
 
 .folders {
@@ -74,61 +74,61 @@
 .folders label {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 3px 0;
+  gap: var(--space-8);
+  padding: var(--space-4) 0;
 }
 
 .match {
   display: flex;
   align-self: flex-start;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  border-radius: 6px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 .match button {
-  padding: 3px 10px;
+  padding: var(--space-4) var(--space-10);
   border: 0;
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: var(--font-size-sm);
   cursor: pointer;
 }
 
 .match button[aria-pressed='true'] {
-  background: color-mix(in srgb, #4285f4 25%, transparent);
-  font-weight: 600;
+  background: var(--color-selected-bg);
+  font-weight: var(--font-weight-semibold);
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-6);
 }
 
 .tag {
-  padding: 3px 10px;
-  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
-  border-radius: 999px;
+  padding: var(--space-4) var(--space-10);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
   background: none;
   color: inherit;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   cursor: pointer;
 }
 
 .tag[data-state='include'] {
-  background: color-mix(in srgb, #4285f4 25%, transparent);
-  font-weight: 600;
+  background: var(--color-selected-bg);
+  font-weight: var(--font-weight-semibold);
 }
 
 .tag[data-state='exclude'] {
-  background: color-mix(in srgb, #d93025 25%, transparent);
+  background: var(--color-danger-bg);
   text-decoration: line-through;
 }
 
 .actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
 }

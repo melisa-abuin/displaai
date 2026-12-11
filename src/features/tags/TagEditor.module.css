@@ -1,13 +1,13 @@
 .editor {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-10);
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -16,8 +16,8 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.15);
+  border-radius: var(--radius-pill);
+  background: var(--color-white-15);
 }
 
 .tag button {
@@ -34,11 +34,11 @@
 }
 
 .tagName {
-  padding: 3px 4px 3px 12px;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
 }
 
 .remove {
-  padding: 3px 10px 3px 4px;
+  padding: var(--space-4) var(--space-10) var(--space-4) var(--space-4);
   opacity: 0.7;
 }
 
@@ -48,16 +48,16 @@
 
 .editInput {
   width: 9rem;
-  margin: 2px;
-  padding: 2px 10px;
+  margin: var(--space-2);
+  padding: var(--space-2) var(--space-10);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font: inherit;
 }
 
 .empty {
   opacity: 0.6;
-  font-size: 0.9rem;
+  font-size: var(--font-size-lg);
 }
 
 .combo {
@@ -66,51 +66,51 @@
 
 .input {
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid rgb(255 255 255 / 0.3);
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.08);
+  padding: var(--space-8) var(--space-10);
+  border: 1px solid var(--color-white-30);
+  border-radius: var(--radius-md);
+  background: var(--color-white-8);
   color: inherit;
   font: inherit;
 }
 
 .suggestions {
   position: absolute;
-  z-index: 1;
-  inset: calc(100% + 4px) 0 auto;
+  z-index: var(--z-raised);
+  inset: calc(100% + var(--space-4)) 0 auto;
   margin: 0;
-  padding: 4px;
-  border-radius: 6px;
-  background: #24242c;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-media-surface-popover);
+  box-shadow: var(--shadow-popover);
   list-style: none;
 }
 
 .suggestions li {
-  padding: 6px 8px;
-  border-radius: 4px;
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .suggestions li:hover,
 .activeOption {
-  background: rgb(255 255 255 / 0.15);
+  background: var(--color-white-15);
 }
 
 .hint {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--font-size-md);
   opacity: 0.8;
 }
 
 .partial {
   background: transparent;
-  outline: 1px dashed rgb(255 255 255 / 0.5);
+  outline: 1px dashed var(--color-white-50);
   outline-offset: -1px;
 }
 
 .count {
-  margin-left: 6px;
-  font-size: 0.75rem;
+  margin-left: var(--space-6);
+  font-size: var(--font-size-xs);
   opacity: 0.7;
 }

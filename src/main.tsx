@@ -9,6 +9,7 @@ import { AuthProvider } from './auth/AuthProvider.tsx'
 import { ConnectionsProvider } from './source/ConnectionsProvider.tsx'
 import { LocalFolderProvider } from './source/LocalFolderProvider.tsx'
 import { ErrorBoundary } from './ui/ErrorBoundary.tsx'
+import './styles/tokens.css'
 import './index.css'
 import { persister, queryClient } from './queryClient.ts'
 

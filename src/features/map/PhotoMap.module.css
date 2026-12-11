@@ -1,7 +1,7 @@
 .map {
   height: calc(100svh - 96px - var(--bottom-bar-height));
   min-height: 320px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   /* Keeps Leaflet's high z-indexes from covering the bottom bar and drawer. */
   isolation: isolate;
 }
@@ -15,8 +15,8 @@
 .groupToggle {
   position: absolute;
   top: 71px;
-  left: 10px;
-  z-index: 1000;
+  left: var(--space-10);
+  z-index: var(--z-map);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -24,19 +24,11 @@
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 4px;
-  background: #ffffff;
-  box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.25);
-  color: var(--secondary-violet);
+  border-radius: var(--radius-sm);
+  background: var(--color-control-bg);
+  box-shadow: var(--shadow-card);
+  color: var(--color-control-text);
   cursor: pointer;
-}
-
-@media (prefers-color-scheme: dark) {
-  .groupToggle {
-    background: var(--secondary-violet);
-    box-shadow: 2px 4px 4px rgba(0, 0, 0, 0.5);
-    color: #ffffff;
-  }
 }
 
 :global(.leaflet-touch) .groupToggle {
@@ -46,18 +38,12 @@
 }
 
 .groupToggle:hover {
-  background: #ece8f7;
-}
-
-@media (prefers-color-scheme: dark) {
-  .groupToggle:hover {
-    background: #2c2638;
-  }
+  background: var(--color-surface-tint);
 }
 
 .groupToggle[aria-pressed='true'] {
-  background: var(--primary);
-  color: var(--primary-black);
+  background: var(--color-primary);
+  color: var(--color-ink);
 }
 
 .card {
@@ -65,8 +51,8 @@
   width: 240px;
   min-height: 120px;
   overflow: hidden;
-  border-radius: 3px;
-  background: var(--secondary-violet);
+  border-radius: var(--radius-sm);
+  background: var(--color-violet-deep);
 }
 
 .card img {
@@ -79,9 +65,9 @@
 .card .caption {
   position: absolute;
   inset: auto 0 0;
-  padding: 28px 12px 10px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
-  color: #ffffff;
+  padding: var(--space-28) var(--space-12) var(--space-10);
+  background: linear-gradient(to top, var(--color-black-80), transparent);
+  color: var(--color-white);
   white-space: normal;
 }
 
@@ -90,7 +76,7 @@
 }
 
 .album {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .date {
@@ -102,13 +88,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #ffffff;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--primary) 90%, transparent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 35%, transparent);
-  color: var(--primary-black);
-  font-weight: 700;
-  font-size: 0.85rem;
+  border: 2px solid var(--color-white);
+  border-radius: var(--radius-round);
+  background: color-mix(in srgb, var(--color-primary) 90%, transparent);
+  box-shadow: 0 0 0 4px var(--color-primary-ring);
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-md);
   cursor: pointer;
 }
 
@@ -132,43 +118,43 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0 0 3px;
+  width: var(--size-32);
+  height: var(--size-32);
+  padding: 0 0 var(--space-4);
   border: 0;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
-  color: #ffffff;
-  font-size: 1.5rem;
+  border-radius: var(--radius-round);
+  background: var(--color-black-55);
+  color: var(--color-white);
+  font-size: var(--font-size-3xl);
   line-height: 1;
   cursor: pointer;
   transform: translateY(-50%);
 }
 
 .arrow:hover {
-  background: rgba(0, 0, 0, 0.8);
+  background: var(--color-black-80);
 }
 
 .arrowPrev {
-  left: 6px;
+  left: var(--space-6);
 }
 
 .arrowNext {
-  right: 6px;
+  right: var(--space-6);
 }
 
 .counter {
   position: absolute;
   /* Vertically centered on the 24px popup close button. */
-  top: 4px;
-  left: 8px;
+  top: var(--space-4);
+  left: var(--space-8);
   display: flex;
   align-items: center;
   height: 18px;
-  padding: 0 7px;
+  padding: 0 var(--space-8);
   line-height: 1;
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.6);
-  color: #ffffff;
-  font-size: 0.7rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-black-60);
+  color: var(--color-white);
+  font-size: var(--font-size-2xs);
 }

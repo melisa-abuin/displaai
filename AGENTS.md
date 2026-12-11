@@ -22,6 +22,13 @@ Code in `src/` is organised by feature:
 - Types used by a constants file belong in `src/interfaces.ts`, or in the constants file itself, so there are no circular imports.
 - Identity-sensitive placeholders such as `EMPTY` or `NO_FILTERS` (stable references used with `useSyncExternalStore` or memoised values) stay next to the code that relies on them.
 
+## Design tokens
+
+- `src/styles/tokens.css` is the single source of truth for colors, spacing, sizes (font sizes, radii, icon/control sizes, layout widths), shadows, z-indexes and durations. Component CSS must use these variables instead of hardcoded values; add a token there when none fits.
+- There are two themes, light and dark. Theme-dependent colors are written once as `light-dark(<light>, <dark>)`. The theme follows the system and can be forced with `<html data-theme="light|dark">`. Don't add `@media (prefers-color-scheme)` blocks to components.
+- App chrome uses the themed tokens (`--color-bg`, `--color-text`, `--color-surface`, `--color-border`, ...). Photo-viewing surfaces (lightbox, editor, overlays on photos) are always dark and use `--color-media-*`, `--color-white-N` and `--color-black-N`.
+- Spacing tokens are named after their px value (`--space-8`), as are control sizes (`--size-32`). Media queries can't use variables, so the breakpoints (640px, 720px) stay literal.
+
 ## Code style
 
 - Don't write multi-statement inline functions in JSX props (`onChange={(x) => { ... }}`). Define a named function above the `return` and pass it, or call it in a one-liner (`onChange={(x) => toggle(value, x)}`). Short one-expression arrows are fine.

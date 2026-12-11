@@ -1,19 +1,19 @@
 .dropdown {
   appearance: none;
-  padding: 6px 36px 6px 14px;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
+  padding: var(--space-6) var(--space-40) var(--space-6) var(--space-14);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-lg);
   background: transparent
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6l4.5 4.5L12.5 6' fill='none' stroke='%23aa85f8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
-    no-repeat right 14px center / 12px;
-  color: var(--primary);
+    no-repeat right var(--space-14) center / 12px;
+  color: var(--color-primary);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--font-size-md);
   cursor: pointer;
 }
 
 .dropdown:hover:not(:disabled) {
-  background-color: color-mix(in srgb, var(--primary) 15%, transparent);
+  background-color: var(--color-primary-soft);
 }
 
 .dropdown:disabled {
@@ -22,6 +22,6 @@
 }
 
 .dropdown option {
-  background: Canvas;
-  color: CanvasText;
+  background: var(--color-bg);
+  color: var(--color-text);
 }

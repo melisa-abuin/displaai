@@ -1,28 +1,10 @@
 :root {
-  --primary: #aa85f8;
-  --primary-black: #0d0d12;
-  --secondary: #314ec2;
-  --accent-secondary: #4268ff;
-  --secondary-violet: #2a1f4d;
-  color-scheme: light dark;
-  font-family: 'Inter Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.5;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  line-height: var(--line-height-base);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  /* Space taken by the mobile bottom bar; 0 when the sidebar is shown. */
-  --bottom-bar-height: 0px;
-}
-
-@media (max-width: 640px) {
-  :root {
-    --bottom-bar-height: calc(60px + env(safe-area-inset-bottom));
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --secondary: var(--accent-secondary);
-  }
 }
 
 * {
@@ -38,12 +20,12 @@ textarea {
 
 /* Zero specificity so any component class can still override link colors. */
 :where(a) {
-  color: var(--primary);
+  color: var(--color-primary);
   text-decoration: none;
 }
 
 :where(a:hover) {
-  color: var(--accent-secondary);
+  color: var(--color-accent);
 }
 
 body {
