@@ -28,6 +28,8 @@ import {
   DEFAULT_COLUMNS,
   GAP,
   MIN_TILE,
+  MOBILE_COLUMNS,
+  MOBILE_QUERY,
   VIEWPORT_BUFFER,
 } from './constants'
 import { SORT_OPTIONS } from '../../lib/constants'
@@ -208,7 +210,7 @@ function PhotoRow({
   )
 }
 
-/** How many tiles of at least MIN_TILE fit across the element, kept up to date on resize. */
+/** How many tiles fit across the element (always MOBILE_COLUMNS on narrow screens), kept up to date on resize. */
 function useColumns() {
   const [columns, setColumns] = useState(DEFAULT_COLUMNS)
   const observer = useRef<ResizeObserver | null>(null)
@@ -217,6 +219,10 @@ function useColumns() {
     observer.current = null
     if (!element || typeof ResizeObserver === 'undefined') return
     const update = () => {
+      if (window.matchMedia?.(MOBILE_QUERY).matches) {
+        setColumns(MOBILE_COLUMNS)
+        return
+      }
       const width = element.clientWidth
       if (width > 0)
         setColumns(Math.max(1, Math.floor((width + GAP) / (MIN_TILE + GAP))))

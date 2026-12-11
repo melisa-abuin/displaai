@@ -10,6 +10,10 @@ export const GAP = 8
 
 export const DEFAULT_COLUMNS = 4
 
+export const MOBILE_QUERY = '(max-width: 720px)'
+
+export const MOBILE_COLUMNS = 3
+
 export const COLLAGE_SIZE = 4
 
 export const VIEWPORT_BUFFER = 800
