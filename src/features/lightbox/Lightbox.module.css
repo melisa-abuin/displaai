@@ -17,6 +17,17 @@
   justify-content: center;
   padding: var(--space-16);
   container-type: size;
+  touch-action: none;
+}
+
+/* Fills the stage, so the zoom pivots around its centre. */
+.zoomLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
 }
 
 .image {
@@ -67,7 +78,7 @@
 
 .info {
   position: relative;
-  flex: 0 0 320px;
+  flex: 0 0 var(--layout-lightbox-info-width);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--space-48) var(--space-20) var(--space-20);
@@ -107,7 +118,7 @@
 }
 
 .next {
-  right: 332px;
+  right: calc(var(--layout-lightbox-info-width) + var(--space-12));
 }
 .close {
   position: absolute;

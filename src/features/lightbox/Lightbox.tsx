@@ -1,12 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  isHeic,
-  normalizeTag,
-  photoTags,
-  thumbnailUrl,
-} from '../../drive/api'
-import type { DriveFolder, DrivePhoto } from '../../interfaces'
+import { isHeic, normalizeTag, photoTags, thumbnailUrl } from '../../drive/api'
+import type { DriveFolder, DrivePhoto, LightboxZoom } from '../../interfaces'
 import { useMediaSource } from '../../source/context'
 import { useHeicTransform, useUpdateTags } from '../../drive/hooks'
 import { useFreshThumbnails } from '../../drive/libraryStore'
@@ -14,6 +9,7 @@ import { PhotoEditor } from '../editor/PhotoEditor'
 import { formatBytes, formatDate, formatNumber } from '../../lib/format'
 import { mediaKindOf } from '../../lib/mediaKind'
 import { useLocalAi } from '../settings/hooks/useLocalAi'
+import { useKeepZoom } from '../settings/hooks/useKeepZoom'
 import { useFaces, useScene } from '../../vision/hooks'
 import { Button } from '../../ui/Button'
 import styles from './Lightbox.module.css'
@@ -21,6 +17,8 @@ import { RegionBoxes } from './RegionBoxes'
 import { Switch } from '../../ui/Switch'
 import { TagEditor } from '../tags/TagEditor'
 import { usePrefetchNearby } from './usePrefetchNearby'
+import { useLightboxZoom } from './useLightboxZoom'
+import { ZoomControls } from './ZoomControls'
 import { ICON_PROPS } from '../../ui/constants'
 
 /** Where an element sits inside its parent, including any transform, kept current on resize. */
@@ -33,13 +31,19 @@ function useRectInParent() {
     if (!element || typeof ResizeObserver === 'undefined') return
     const update = () => {
       const box = element.getBoundingClientRect()
-      const parent = element.parentElement?.getBoundingClientRect()
+      const parent = element.parentElement
+      const parentBox = parent?.getBoundingClientRect()
+      // The parent may itself be zoomed; the rect is in its unscaled coordinates.
+      const scale =
+        parent && parentBox && parent.offsetWidth
+          ? parentBox.width / parent.offsetWidth
+          : 1
       setRect(
         new DOMRect(
-          box.left - (parent?.left ?? 0),
-          box.top - (parent?.top ?? 0),
-          box.width,
-          box.height,
+          (box.left - (parentBox?.left ?? 0)) / scale,
+          (box.top - (parentBox?.top ?? 0)) / scale,
+          box.width / scale,
+          box.height / scale,
         ),
       )
     }
@@ -62,6 +66,8 @@ export function Lightbox({
   onPrevious,
   onNext,
   onClose,
+  zoom,
+  onZoomChange,
 }: {
   photo: DrivePhoto
   /** Photos likely to be opened next, loaded in the background. */
@@ -72,6 +78,9 @@ export function Lightbox({
   onPrevious: () => void
   onNext: () => void
   onClose: () => void
+  /** Held by the parent so it stays when another photo is shown. */
+  zoom: LightboxZoom
+  onZoomChange: (zoom: LightboxZoom) => void
 }) {
   const source = useMediaSource()
   usePrefetchNearby(nearby)
@@ -92,7 +101,10 @@ export function Lightbox({
     typeof thumbPortrait === 'boolean' &&
     typeof renderedPortrait === 'boolean' &&
     thumbPortrait !== renderedPortrait
-  const { data: heic, isPending: heicPending } = useHeicTransform(photo.id, mismatch)
+  const { data: heic, isPending: heicPending } = useHeicTransform(
+    photo.id,
+    mismatch,
+  )
   const transform = mismatch && heic?.sideways ? heic.css : undefined
   // The raw render is sideways for some HEICs, so it stays hidden until its fix is known.
   const ready =
@@ -111,6 +123,7 @@ export function Lightbox({
   const [objectUrl, setObjectUrl] = useState<string>()
   const [videoFailed, setVideoFailed] = useState(false)
   const fullSrc = renderedUrl ?? objectUrl
+  const loaded = Boolean(fullSrc && ready && decodedSrc === fullSrc)
   const [storedLocalAi] = useLocalAi()
   const localAi = storedLocalAi && !isVideo
   const [faceBoxes, setShowFaces] = useState(false)
@@ -121,7 +134,19 @@ export function Lightbox({
   // The bottom drawer open on small screens; on wide ones the side panel shows everything.
   const [panel, setPanel] = useState<MobilePanel | null>(null)
   const [imageRef, imageRect] = useRectInParent()
+  const stageRef = useRef<HTMLDivElement>(null)
+  const { stageProps, onDoubleClick, zoomIn, zoomOut, resetZoom, zoomTo } =
+    useLightboxZoom(stageRef, zoom, onZoomChange, !isVideo && !editing)
   const updateTags = useUpdateTags()
+  const [keepZoom, setKeepZoom] = useKeepZoom()
+  const goToPrevious = () => {
+    if (!keepZoom) zoomTo(1)
+    onPrevious()
+  }
+  const goToNext = () => {
+    if (!keepZoom) zoomTo(1)
+    onNext()
+  }
   const faces = useFaces(photo.id, showFaces)
   const scene = useScene(photo.id, showObjects)
 
@@ -154,12 +179,12 @@ export function Lightbox({
         ['INPUT', 'TEXTAREA', 'SELECT', 'VIDEO'].includes(target.tagName)
       )
         return
-      if (e.key === 'ArrowLeft' && hasPrevious) onPrevious()
-      else if (e.key === 'ArrowRight' && hasNext) onNext()
+      if (e.key === 'ArrowLeft' && hasPrevious) goToPrevious()
+      else if (e.key === 'ArrowRight' && hasNext) goToNext()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, editing, hasPrevious, hasNext, onPrevious, onNext])
+  }, [onClose, editing, hasPrevious, hasNext, goToPrevious, goToNext])
 
   useEffect(() => {
     const root = document.documentElement
@@ -202,13 +227,20 @@ export function Lightbox({
       aria-label={photo.name}
     >
       <div
+        ref={stageRef}
         className={styles.stage}
+        {...stageProps}
         onClick={panel ? () => setPanel(null) : onClose}
       >
         {error || videoFailed ? (
           <p role="alert">Could not load {isVideo ? 'video' : 'image'}.</p>
         ) : (
-          <>
+          <div
+            className={styles.zoomLayer}
+            style={{
+              transform: `translate(${zoom.x}px, ${zoom.y}px) scale(${zoom.scale})`,
+            }}
+          >
             {isVideo && objectUrl && (
               <video
                 src={objectUrl}
@@ -228,6 +260,7 @@ export function Lightbox({
                 alt={photo.name}
                 referrerPolicy="no-referrer"
                 hidden={!ready}
+                draggable={false}
                 className={`${styles.image} ${transform ? styles.sideways : ''}`}
                 style={transform ? { transform } : undefined}
                 onLoad={(e) => {
@@ -242,60 +275,66 @@ export function Lightbox({
                 }}
                 onError={() => setRenderedPortrait(null)}
                 onClick={(e) => e.stopPropagation()}
+                onDoubleClick={onDoubleClick}
               />
             )}
-            {!(fullSrc && ready && decodedSrc === fullSrc) && (
-              <>
-                {placeholderUrl && (
-                  <img
-                    src={placeholderUrl}
-                    alt=""
-                    referrerPolicy="no-referrer"
-                    className={styles.placeholder}
-                    // Sized like the full image will be, so it doesn't jump when it replaces this one.
-                    style={
-                      meta?.width && meta.height
-                        ? { width: meta.width, height: meta.height }
-                        : undefined
-                    }
-                  />
+            {!loaded && placeholderUrl && (
+              <img
+                src={placeholderUrl}
+                alt=""
+                referrerPolicy="no-referrer"
+                className={styles.placeholder}
+                // Sized like the full image will be, so it doesn't jump when it replaces this one.
+                style={
+                  meta?.width && meta.height
+                    ? { width: meta.width, height: meta.height }
+                    : undefined
+                }
+              />
+            )}
+            {ready && imageRect && (showFaces || showObjects) && (
+              <div
+                className={styles.overlay}
+                style={{
+                  left: imageRect.x,
+                  top: imageRect.y,
+                  width: imageRect.width,
+                  height: imageRect.height,
+                }}
+              >
+                {showObjects && scene.data && (
+                  <RegionBoxes kind="object" regions={scene.data.objects} />
                 )}
-                <div
-                  className={styles.loading}
-                  role="status"
-                  aria-label="Loading"
-                >
-                  <span className={styles.spinner} />
-                </div>
-              </>
-            )}
-          </>
-        )}
-        {ready && imageRect && (showFaces || showObjects) && (
-          <div
-            className={styles.overlay}
-            style={{
-              left: imageRect.x,
-              top: imageRect.y,
-              width: imageRect.width,
-              height: imageRect.height,
-            }}
-          >
-            {showObjects && scene.data && (
-              <RegionBoxes kind="object" regions={scene.data.objects} />
-            )}
-            {showFaces && faces.data && (
-              <RegionBoxes kind="face" regions={faces.data.faces} />
+                {showFaces && faces.data && (
+                  <RegionBoxes kind="face" regions={faces.data.faces} />
+                )}
+              </div>
             )}
           </div>
         )}
+        {!error && !videoFailed && !loaded && (
+          <div className={styles.loading} role="status" aria-label="Loading">
+            <span className={styles.spinner} />
+          </div>
+        )}
       </div>
+      {!isVideo && !error && (
+        <ZoomControls
+          scale={zoom.scale}
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onReset={resetZoom}
+          onScaleChange={zoomTo}
+          keepZoom={keepZoom}
+          onKeepZoomChange={setKeepZoom}
+        />
+      )}
       <button
         type="button"
         className={`${styles.nav} ${styles.previous}`}
         aria-label="Previous photo"
         disabled={!hasPrevious}
-        onClick={onPrevious}
+        onClick={goToPrevious}
       >
         <svg {...ICON_PROPS} aria-hidden="true">
           <path d="m15 18-6-6 6-6" />
@@ -306,7 +345,7 @@ export function Lightbox({
         className={`${styles.nav} ${styles.next}`}
         aria-label="Next photo"
         disabled={!hasNext}
-        onClick={onNext}
+        onClick={goToNext}
       >
         <svg {...ICON_PROPS} aria-hidden="true">
           <path d="m9 18 6-6-6-6" />
@@ -512,10 +551,7 @@ export function Lightbox({
         </button>
       </nav>
       {editing && (
-        <PhotoEditor
-          photo={photo}
-          onClose={() => setEditing(false)}
-        />
+        <PhotoEditor photo={photo} onClose={() => setEditing(false)} />
       )}
     </div>
   )

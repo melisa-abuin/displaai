@@ -158,6 +158,7 @@
   /* ---------- Sizes: layout ---------- */
   --layout-sidebar-width: 260px;
   --layout-panel-width: 340px;
+  --layout-lightbox-info-width: 320px;
   --layout-timeline-width: 44px;
   --layout-timeline-width-touch: 36px;
   /* Space taken by the mobile bottom bar; 0 when the sidebar is shown. */

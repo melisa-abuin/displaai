@@ -20,7 +20,10 @@ import { Dropdown } from '../../ui/Dropdown'
 import { Switch } from '../../ui/Switch'
 import styles from './Gallery.module.css'
 import { Lightbox } from '../lightbox/Lightbox'
-import { LIGHTBOX_PREFETCH_RADIUS } from '../lightbox/constants'
+import {
+  LIGHTBOX_NO_ZOOM,
+  LIGHTBOX_PREFETCH_RADIUS,
+} from '../lightbox/constants'
 import { TagEditor } from '../tags/TagEditor'
 import { Timeline } from './Timeline'
 import {
@@ -255,6 +258,16 @@ export function Gallery({
 }) {
   const { data, isLoading, error } = usePhotos(folderIds, grouped, filters)
   const [selected, setSelected] = useState<string | null>(null)
+  // Kept here, not in the lightbox, so it stays while moving between photos.
+  const [lightboxZoom, setLightboxZoom] = useState(LIGHTBOX_NO_ZOOM)
+  const openLightbox = (id: string) => {
+    setLightboxZoom(LIGHTBOX_NO_ZOOM)
+    setSelected(id)
+  }
+  const closeLightbox = () => {
+    setLightboxZoom(LIGHTBOX_NO_ZOOM)
+    setSelected(null)
+  }
   const [isSelecting, setIsSelecting] = useState(false)
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set())
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
@@ -459,7 +472,7 @@ export function Gallery({
           columns={columns}
           isSelecting={isSelecting}
           selectedIds={selectedIds}
-          onSelect={isSelecting ? toggleSelected : setSelected}
+          onSelect={isSelecting ? toggleSelected : openLightbox}
         />
       )
     if (item.kind === 'month')
@@ -582,7 +595,9 @@ export function Gallery({
           hasNext={Boolean(nextPhoto)}
           onPrevious={() => previousPhoto && setSelected(previousPhoto.id)}
           onNext={() => nextPhoto && setSelected(nextPhoto.id)}
-          onClose={() => setSelected(null)}
+          onClose={closeLightbox}
+          zoom={lightboxZoom}
+          onZoomChange={setLightboxZoom}
         />
       )}
     </div>

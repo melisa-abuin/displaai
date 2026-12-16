@@ -94,6 +94,13 @@ export interface PhotoLocation {
   date?: string
 }
 
+/** How far the lightbox photo is magnified, and where it was dragged to (px from centre). */
+export interface LightboxZoom {
+  scale: number
+  x: number
+  y: number
+}
+
 export interface ConnectedFolder {
   id: string
   /** Also show everything inside the folder's subfolders. */
