@@ -9,6 +9,7 @@ import { DesktopSidebar } from './components/DesktopSidebar'
 import { FolderList } from './components/FolderList'
 import { MobileNav } from './components/MobileNav'
 import { TagFilters } from './components/TagFilters'
+import { useCollapsedSections } from './hooks/useCollapsedSections'
 import { useExpandedFolders } from './hooks/useExpandedFolders'
 import { useIsMobile } from './hooks/useIsMobile'
 
@@ -49,6 +50,7 @@ export function Sidebar({
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [tagsOpen, setTagsOpen] = useState(false)
   const [expanded, toggleFolder] = useExpandedFolders(albums, selectedId)
+  const [collapsedSections, toggleSection] = useCollapsedSections()
   const isDrawerOpen = isMobile && drawerOpen
 
   useEffect(() => {
@@ -93,6 +95,8 @@ export function Sidebar({
         selectedViewId={selectedViewId}
         expanded={expanded}
         onToggle={toggleFolder}
+        collapsedSections={collapsedSections}
+        onToggleSection={toggleSection}
         onSelectFolder={pickFolder}
         onSelectView={pickView}
       >
@@ -110,6 +114,7 @@ export function Sidebar({
         onDrawerOpenChange={setDrawerOpen}
         onModeChange={onModeChange}
         onOpenSettings={onOpenSettings}
+        onHome={goHome}
       >
         {content}
       </MobileNav>

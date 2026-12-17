@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { ViewMode } from '../../../interfaces'
 import { SettingsIcon } from '../../../ui/icons/Icons'
 import { VIEW_MODE_OPTIONS } from '../constants'
+import { NavItem } from './NavItem'
 import styles from '../Sidebar.module.css'
 
 function Account({
@@ -54,24 +55,43 @@ export function DesktopSidebar({
           <span className={styles.title}>Displaai</span>
         </button>
       </h1>
-      <div className={styles.mode} role="group" aria-label="View">
-        {VIEW_MODE_OPTIONS.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            className={styles.modeOption}
-            aria-pressed={mode === value}
-            onClick={() => onModeChange(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {children}
-      <Account
-        isSettingsOpen={isSettingsOpen}
-        onOpenSettings={onOpenSettings}
-      />
+      {isSettingsOpen ? (
+        <nav className={styles.nav}>
+          <NavItem
+            label="Gallery"
+            count={undefined}
+            isCurrent={false}
+            onClick={onHome}
+          />
+          <NavItem
+            label="Configuration"
+            count={undefined}
+            isCurrent
+            onClick={onOpenSettings}
+          />
+        </nav>
+      ) : (
+        <>
+          <div className={styles.mode} role="group" aria-label="View">
+            {VIEW_MODE_OPTIONS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                className={styles.modeOption}
+                aria-pressed={mode === value}
+                onClick={() => onModeChange(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {children}
+          <Account
+            isSettingsOpen={isSettingsOpen}
+            onOpenSettings={onOpenSettings}
+          />
+        </>
+      )}
     </aside>
   )
 }

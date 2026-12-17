@@ -1,9 +1,10 @@
-import { memo, useState, type ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import { useLibraryStatus } from '../../../drive/hooks'
 import type { SidebarAlbum, SidebarView } from '../../../interfaces'
 import { isLocalId } from '../../../source/localSource'
 import { FOLDER_SECTIONS } from '../constants'
 import { visibleAlbums } from '../utils/albumTree'
+import { ConnectPrompt } from './ConnectPrompt'
 import { FolderRow } from './FolderRow'
 import { FolderSection } from './FolderSection'
 import { NavItem } from './NavItem'
@@ -19,6 +20,9 @@ interface FolderListProps {
   selectedViewId: string | null
   expanded: ReadonlySet<string>
   onToggle: (id: string) => void
+  /** Keys of the sections that are collapsed. */
+  collapsedSections: ReadonlySet<string>
+  onToggleSection: (key: string) => void
   onSelectFolder: (id: string | null) => void
   onSelectView: (id: string) => void
   /** Shown under the last section, scrolling with the list. */
@@ -35,20 +39,13 @@ export const FolderList = memo(function FolderList({
   selectedViewId,
   expanded,
   onToggle,
+  collapsedSections,
+  onToggleSection,
   onSelectFolder,
   onSelectView,
   children,
 }: FolderListProps) {
   const { isLoading, error } = useLibraryStatus()
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
-    new Set(FOLDER_SECTIONS.map(({ kind }) => kind)),
-  )
-  const toggleSection = (key: string) =>
-    setCollapsed((current) => {
-      const next = new Set(current)
-      if (!next.delete(key)) next.add(key)
-      return next
-    })
   const visible = albums ? visibleAlbums(albums, expanded) : []
 
   return (
@@ -72,14 +69,14 @@ export const FolderList = memo(function FolderList({
           const rows = visible.filter(
             ({ album }) => isLocalId(album.folder.id) === (kind === 'local'),
           )
-          if (rows.length === 0) return null
           return (
             <FolderSection
               key={kind}
               title={title}
-              isOpen={!collapsed.has(kind)}
-              onToggle={() => toggleSection(kind)}
+              isOpen={!collapsedSections.has(kind)}
+              onToggle={() => onToggleSection(kind)}
             >
+              {rows.length === 0 && <ConnectPrompt kind={kind} />}
               {rows.map(({ album, hasChildren }) => (
                 <FolderRow
                   key={album.folder.id}
@@ -97,8 +94,8 @@ export const FolderList = memo(function FolderList({
       {views.length > 0 && (
         <FolderSection
           title="Views"
-          isOpen={!collapsed.has('views')}
-          onToggle={() => toggleSection('views')}
+          isOpen={!collapsedSections.has('views')}
+          onToggle={() => onToggleSection('views')}
         >
           {views.map((view) => (
             <NavItem

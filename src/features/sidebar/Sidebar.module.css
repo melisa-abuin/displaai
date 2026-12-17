@@ -104,6 +104,22 @@
   opacity: 0.7;
 }
 
+.connectLink {
+  align-self: flex-start;
+  margin: var(--space-4) var(--space-12);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-md);
+  cursor: pointer;
+}
+
+.connectLink:hover {
+  opacity: 0.8;
+}
+
 .account {
   margin: var(--space-12) var(--space-8) 0;
 }

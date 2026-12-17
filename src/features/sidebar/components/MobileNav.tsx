@@ -40,6 +40,8 @@ interface MobileNavProps {
   onDrawerOpenChange: (open: boolean) => void
   onModeChange: (mode: ViewMode) => void
   onOpenSettings: () => void
+  /** Goes to all folders. */
+  onHome: () => void
   /** The folders and tags shown in the drawer. */
   children: ReactNode
 }
@@ -52,11 +54,25 @@ export function MobileNav({
   onDrawerOpenChange,
   onModeChange,
   onOpenSettings,
+  onHome,
   children,
 }: MobileNavProps) {
   const closeThen = (action: () => void) => () => {
     onDrawerOpenChange(false)
     action()
+  }
+
+  if (isSettingsOpen) {
+    return (
+      <nav className={styles.bottomBar} aria-label="Main">
+        <Tab label="Gallery" onClick={onHome}>
+          <PhotosIcon />
+        </Tab>
+        <Tab label="Settings" isCurrent onClick={onOpenSettings}>
+          <SettingsIcon />
+        </Tab>
+      </nav>
+    )
   }
 
   return (
