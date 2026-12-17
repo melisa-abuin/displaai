@@ -260,6 +260,18 @@ export interface SidebarView {
   count: number | undefined
 }
 
+/** A connected folder and the ids of the folders holding the photos it covers. */
+export interface ConnectedAlbum {
+  folder: DriveFolder
+  ids: string[]
+}
+
+/** A connected folder, or a subfolder of a recursive one, as listed in the sidebar. */
+export interface LibraryAlbum extends ConnectedAlbum {
+  /** 0 for connected folders; subfolders are nested beneath them. */
+  depth: number
+}
+
 export interface SidebarAlbum {
   folder: DriveFolder
   /** 0 for connected folders; subfolders are nested beneath them. */

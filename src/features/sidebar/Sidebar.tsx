@@ -47,7 +47,7 @@ export function Sidebar({
 }: SidebarProps) {
   const isMobile = useIsMobile()
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [tagsOpen, setTagsOpen] = useState(true)
+  const [tagsOpen, setTagsOpen] = useState(false)
   const [expanded, toggleFolder] = useExpandedFolders(albums, selectedId)
   const isDrawerOpen = isMobile && drawerOpen
 

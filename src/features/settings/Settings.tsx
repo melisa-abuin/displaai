@@ -1,7 +1,6 @@
 import { formatNumber } from '../../lib/format'
 import styles from './Settings.module.css'
 import { ConnectionsSection } from './components/ConnectionsSection'
-import { AboutSection } from './components/AboutSection'
 import { ManageSection } from './components/ManageSection'
 import { MediaTypesSection } from './components/MediaTypesSection'
 import { SettingsFooter } from './components/SettingsFooter'
@@ -42,7 +41,6 @@ export function Settings({
       <MediaTypesSection />
       <TimelineSection />
       <SmartFeaturesSection />
-      <AboutSection />
       <SettingsFooter />
     </div>
   )

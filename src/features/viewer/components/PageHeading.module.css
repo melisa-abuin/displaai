@@ -1,0 +1,29 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-16);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-3xl);
+}
+
+.primary {
+  color: var(--color-primary);
+}
+
+.backArrow {
+  display: flex;
+  padding: var(--space-4);
+  border: none;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.backArrow:hover {
+  background: var(--color-primary-soft);
+}

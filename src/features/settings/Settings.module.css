@@ -26,21 +26,6 @@
   opacity: 0.7;
 }
 
-.about {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--space-8) var(--space-24);
-  margin: 0;
-}
-
-.about dt {
-  opacity: 0.7;
-}
-
-.about dd {
-  margin: 0;
-}
-
 .footer {
   display: flex;
   flex-direction: column;

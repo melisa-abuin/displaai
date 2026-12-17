@@ -1,0 +1,11 @@
+.layout {
+  display: flex;
+  min-height: 100svh;
+  padding-bottom: var(--bottom-bar-height);
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-16);
+}

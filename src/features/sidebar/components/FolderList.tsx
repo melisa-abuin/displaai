@@ -40,7 +40,9 @@ export const FolderList = memo(function FolderList({
   children,
 }: FolderListProps) {
   const { isLoading, error } = useLibraryStatus()
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set())
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(
+    new Set(FOLDER_SECTIONS.map(({ kind }) => kind)),
+  )
   const toggleSection = (key: string) =>
     setCollapsed((current) => {
       const next = new Set(current)

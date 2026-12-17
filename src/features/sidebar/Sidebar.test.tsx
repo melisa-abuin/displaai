@@ -51,12 +51,31 @@ function renderSidebar(props: Partial<Parameters<typeof Sidebar>[0]> = {}) {
   return handlers
 }
 
+const openDriveSection = () =>
+  userEvent.click(screen.getByRole('button', { name: 'Google Drive' }))
+const openTags = () =>
+  userEvent.click(screen.getByRole('button', { name: 'Tags' }))
+
 describe('Sidebar', () => {
   beforeEach(() => window.history.replaceState(null, '', '/'))
   afterEach(() => vi.unstubAllGlobals())
 
+  it('starts with the folder and tag sections collapsed', () => {
+    renderSidebar()
+    expect(
+      screen.getByRole('button', { name: 'Google Drive' }),
+    ).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Tags' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(screen.queryByRole('button', { name: /Pets/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /cat/ })).toBeNull()
+  })
+
   it('hides the subfolders of a collapsed folder until it is expanded', async () => {
     renderSidebar()
+    await openDriveSection()
     expect(screen.queryByRole('button', { name: /Italy/ })).toBeNull()
 
     await userEvent.click(screen.getByRole('button', { name: 'Expand Trips' }))
@@ -68,8 +87,9 @@ describe('Sidebar', () => {
     expect(screen.queryByRole('button', { name: /Italy/ })).toBeNull()
   })
 
-  it('opens the parents of the selected folder', () => {
+  it('opens the parents of the selected folder', async () => {
     renderSidebar({ selectedId: 'italy' })
+    await openDriveSection()
     expect(screen.getByRole('button', { name: /Italy/ })).toHaveAttribute(
       'aria-current',
       'true',
@@ -78,6 +98,7 @@ describe('Sidebar', () => {
 
   it('selects folders and views', async () => {
     const handlers = renderSidebar()
+    await openDriveSection()
     await userEvent.click(screen.getByRole('button', { name: /Pets/ }))
     await userEvent.click(screen.getByRole('button', { name: /All folders/ }))
     await userEvent.click(screen.getByRole('button', { name: /Favourites/ }))
@@ -94,6 +115,7 @@ describe('Sidebar', () => {
 
   it('keeps the tag filter in the URL', async () => {
     renderSidebar()
+    await openTags()
     await userEvent.click(screen.getByRole('button', { name: /cat/ }))
     expect(window.location.search).toBe('?tag=cat')
 
@@ -126,6 +148,9 @@ describe('Sidebar', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Folders' }))
       const drawer = screen.getByRole('dialog', { name: 'Folders' })
+      await userEvent.click(
+        within(drawer).getByRole('button', { name: 'Google Drive' }),
+      )
       await userEvent.click(
         within(drawer).getByRole('button', { name: /Pets/ }),
       )

@@ -181,8 +181,6 @@ describe('App', () => {
       screen.getByRole('button', { name: 'Configuration' }),
     )
     expect(window.location.pathname).toBe('/settings')
-    expect(screen.getByRole('heading', { name: 'About' })).toBeInTheDocument()
-    expect(screen.getByText(__APP_VERSION__)).toBeInTheDocument()
     expect(
       await screen.findByText('Logged in with: me@example.com'),
     ).toBeInTheDocument()
