@@ -102,3 +102,14 @@ export function useViews() {
 export function newViewId(): string {
   return Math.random().toString(36).slice(2, 10)
 }
+
+export function emptyView(): CustomView {
+  return {
+    id: newViewId(),
+    name: '',
+    folders: [],
+    tags: [],
+    exclude: [],
+    match: 'any',
+  }
+}

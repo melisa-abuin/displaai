@@ -253,6 +253,12 @@ export interface TimelineMonth {
 /** Whether the folders show as a photo grid or on the map. */
 export type ViewMode = 'photos' | 'map'
 
+/** A folder enabled in Manage folders; depth is its nesting below the connected folder. */
+export interface ViewFolderOption {
+  folder: DriveFolder
+  depth: number
+}
+
 export interface SidebarView {
   id: string
   name: string
