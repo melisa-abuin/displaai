@@ -279,14 +279,20 @@ export function createLocalSource(
     },
     async fetchThumbnailLinks(photoIds) {
       const result = new Map<string, string | undefined>()
-      for (const id of photoIds) {
-        try {
-          const link = urlFor(id, await (await locate(id)).handle.getFile())
-          if (link) result.set(id, link)
-        } catch {
-          // Treated as failed.
-        }
-      }
+      // Files are opened together, so the thumbnails can all start at once.
+      const files = await Promise.all(
+        photoIds.map((id) =>
+          locate(id)
+            .then(({ handle }) => handle.getFile())
+            .catch(() => undefined),
+        ),
+      )
+      photoIds.forEach((id, i) => {
+        const file = files[i]
+        if (!file) return
+        const link = urlFor(id, file)
+        if (link) result.set(id, link)
+      })
       return result
     },
     // Browsers can't decode HEIC, so there is nothing to rotate.

@@ -283,7 +283,7 @@ export function Lightbox({
                 src={placeholderUrl}
                 alt=""
                 referrerPolicy="no-referrer"
-                className={styles.placeholder}
+                className={`${styles.placeholder} ${meta?.width && meta.height ? '' : styles.placeholderFit}`}
                 // Sized like the full image will be, so it doesn't jump when it replaces this one.
                 style={
                   meta?.width && meta.height

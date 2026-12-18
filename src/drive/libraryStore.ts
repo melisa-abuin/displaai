@@ -56,6 +56,7 @@ const listeners = new Set<() => void>()
 // Refreshed links are kept apart so they don't re-derive the whole index.
 const thumbs = new Map<string, { link?: string; at: number }>()
 const refreshing = new Set<string>()
+const askedAgain = new Set<string>()
 let activeSource: MediaSource | undefined
 let thumbVersion = 0
 const thumbListeners = new Set<() => void>()
@@ -408,6 +409,8 @@ function refreshThumbnails(ids: string[]) {
 
 /** Asks Drive for a new thumbnail link, for a photo whose current one doesn't load. */
 export function refetchThumbnail(photoId: string) {
+  // Asked while a batch holding it is under way: that batch may have missed what changed.
+  if (refreshing.has(photoId)) askedAgain.add(photoId)
   refreshThumbnails([photoId])
 }
 
@@ -434,12 +437,15 @@ async function fetchThumbnails(todo: string[]) {
       }
       const at = Date.now()
       let failed = false
+      const again: string[] = []
       for (const id of batch) {
         refreshing.delete(id)
+        const askedAgainNow = askedAgain.delete(id)
         if (!links.has(id)) {
           // Not persisted. The old link stays, as it may still be served from
           // the browser cache, and the photo counts as stale again shortly.
           failed = true
+          if (askedAgainNow) again.push(id)
           const photo = photos.get(id)
           thumbs.set(id, {
             link: photo ? currentThumb(photo).link : thumbs.get(id)?.link,
@@ -458,6 +464,7 @@ async function fetchThumbnails(todo: string[]) {
       }
       thumbVersion++
       for (const listener of thumbListeners) listener()
+      if (again.length) refreshThumbnails(again)
       if (failed)
         setTimeout(() => {
           thumbVersion++

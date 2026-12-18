@@ -46,6 +46,12 @@
   pointer-events: none;
 }
 
+/* The full size is unknown, so the small picture is enlarged to fit like the full one will be. */
+.placeholderFit {
+  width: calc(100% - 32px);
+  height: calc(100% - 32px);
+}
+
 .loading {
   position: absolute;
   inset: 0;

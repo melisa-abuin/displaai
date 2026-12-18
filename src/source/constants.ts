@@ -68,5 +68,39 @@ export const VIDEO_THUMBNAIL_MAX_SIDE = 640
 
 export const VIDEO_THUMBNAIL_QUALITY = 0.8
 
+/** Local pictures of at least this many bytes get a small copy for the grid instead of being decoded in full. */
+export const LOCAL_THUMBNAIL_MIN_BYTES = 300_000
+
+/** Width of those small copies, in pixels. */
+export const LOCAL_THUMBNAIL_WIDTH = 480
+
+export const LOCAL_THUMBNAIL_QUALITY = 0.8
+
+/** How many small copies are made at once, following the processor; the decoding itself happens off the page's thread. */
+export const LOCAL_THUMBNAIL_CONCURRENCY = Math.min(
+  8,
+  Math.max(4, globalThis.navigator?.hardwareConcurrency ?? 4),
+)
+
+/** Thumbnail requests further apart than this belong to different screens of the gallery; the newest screen goes first. */
+export const LOCAL_THUMBNAIL_WAVE_GAP_MS = 250
+
+/** Where the pictures made for local files are kept, so they are only made once. */
+export const THUMBNAIL_CACHE_DB_NAME = 'displaai-thumbnails'
+
+export const THUMBNAIL_CACHE_STORE = 'thumbnails'
+
+/** The oldest pictures are dropped beyond this many. */
+export const THUMBNAIL_CACHE_MAX_ENTRIES = 5000
+
+/** How many pictures are saved between checks of the limit. */
+export const THUMBNAIL_CACHE_PRUNE_EVERY = 100
+
+/** A saved picture that takes longer to read than this is made again instead. */
+export const THUMBNAIL_CACHE_READ_TIMEOUT_MS = 1500
+
+/** Changing the size or format of the pictures must change this, so old ones aren't reused. */
+export const THUMBNAIL_CACHE_VERSION = 1
+
 /** A video that takes longer than this to load gets no picture, so it can't hold up the others. */
 export const VIDEO_THUMBNAIL_TIMEOUT_MS = 15_000
